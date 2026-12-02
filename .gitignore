@@ -1,5 +1,14 @@
 # Local datasets
 data/*
+!data/raw/
+data/raw/*
+!data/raw/README.md
+!data/interim/
+data/interim/*
+!data/interim/README.md
+!data/processed/
+data/processed/*
+!data/processed/README.md
 datasets/*
 raw_data/
 *.csv
@@ -25,6 +34,7 @@ raw_data/
 # Generated ML artifacts
 models/*
 artifacts/*
+!artifacts/README.md
 outputs/*
 mlruns/
 mlartifacts/
@@ -41,6 +51,10 @@ logs/
 *.pt
 *.pth
 *.safetensors
+
+# Generated reports
+reports/*
+!reports/README.md
 
 # Allow future synthetic test fixtures
 !data/fixtures/
