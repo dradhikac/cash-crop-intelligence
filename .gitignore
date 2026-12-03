@@ -1,14 +1,80 @@
-# Local datasets
-data/*
-!data/raw/
-data/raw/*
-!data/raw/README.md
-!data/interim/
-data/interim/*
-!data/interim/README.md
-!data/processed/
-data/processed/*
-!data/processed/README.md
+# ==============================================================================
+# KCCPI .gitignore
+# Hardened ignore rules for Python, secrets, datasets, databases, ML artifacts,
+# reports, logs, temporary files, IDE files, and synthetic test fixtures.
+# ==============================================================================
+
+# 1. Python Bytecode and Caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.tox/
+.nox/
+.ipynb_checkpoints/
+
+# 2. Python Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.virtualenv/
+virtualenv/
+.conda/
+
+# 3. Packaging and Build Outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# 4. Secrets and Credentials
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials.json
+credentials.yaml
+credentials.yml
+secrets.json
+secrets.yaml
+secrets.yml
+*credentials*.json
+*service_account*.json
+*service-account*.json
+credentials/
+secrets/
+.secrets/
+*.secret
+*.secrets
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+.netrc
+.pypirc
+
+# 5. Agricultural Datasets
+/data/raw/*
+!/data/raw/README.md
+
+/data/interim/*
+!/data/interim/README.md
+
+/data/processed/*
+!/data/processed/README.md
+
 datasets/*
 raw_data/
 *.csv
@@ -20,27 +86,33 @@ raw_data/
 *.orc
 *.xlsx
 *.xls
-*.h5
-*.hdf5
-*.duckdb
-*.duckdb.wal
-*.sqlite
-*.sqlite3
-*.db
 *.zip
 *.tar.gz
 *.gz
 
-# Generated ML artifacts
+# 6. Local Databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.duckdb
+*.duckdb.wal
+
+# 7. Generated Machine Learning Artifacts
+/artifacts/*
+!/artifacts/README.md
+
 models/*
-artifacts/*
-!artifacts/README.md
 outputs/*
 mlruns/
 mlartifacts/
 checkpoints/
-logs/
-*.log
 *.pkl
 *.pickle
 *.joblib
@@ -50,110 +122,53 @@ logs/
 *.onnx
 *.pt
 *.pth
+*.h5
+*.hdf5
+*.keras
 *.safetensors
 
-# Generated reports
-reports/*
-!reports/README.md
+# 8. Generated Reports and Logs
+/reports/*
+!/reports/README.md
 
-# Allow future synthetic test fixtures
-!data/fixtures/
-!data/fixtures/**
-!data/synthetic/
-!data/synthetic/**
-!datasets/fixtures/
-!datasets/fixtures/**
-!datasets/synthetic/
-!datasets/synthetic/**
-!models/fixtures/
-!models/fixtures/**
-!artifacts/fixtures/
-!artifacts/fixtures/**
-!outputs/fixtures/
-!outputs/fixtures/**
-!fixtures/
-!fixtures/**
-!tests/fixtures/
-!tests/fixtures/**
-!tests/**/fixtures/
-!tests/**/fixtures/**
-!tests/synthetic/
-!tests/synthetic/**
-!tests/**/synthetic/
-!tests/**/synthetic/**
-!*synthetic*.csv
-!*synthetic*.tsv
-!*synthetic*.parquet
-!*synthetic*.pq
-!*synthetic*.feather
-!*synthetic*.json
-!*synthetic*.jsonl
-!*synthetic*.duckdb
-!*synthetic*.sqlite
-!*synthetic*.db
-!*synthetic*.pkl
-!*synthetic*.joblib
-
-# Python caches and build artifacts
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.hypothesis/
-.tox/
-.nox/
+logs/
+*.log
 .coverage
 .coverage.*
 htmlcov/
-build/
-dist/
-*.egg-info/
-.eggs/
-*.egg
-.ipynb_checkpoints/
+coverage.xml
+junit.xml
 
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-.virtualenv/
-virtualenv/
-.conda/
-
-# IDE and OS files
-.vscode/
-.idea/
+# 9. Temporary Files
+*.tmp
+*.temp
+*.bak
 *.swp
 *.swo
 *~
+
+# 10. Operating System and IDE Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.code-workspace
 *.iml
 .project
 .pydevproject
 .settings/
-.DS_Store
-Thumbs.db
 
-# Environment variables
-.env
-.env.*
-!.env.example
-!.env.template
+# 11. Synthetic Test Fixtures
+# Narrowly allow tabular dataset formats under /tests/fixtures/ only.
+# JSON, JSONL, YAML, and TXT are not globally ignored and remain governed by
+# Section 4 (Secrets and Credentials), Section 6 (Databases), and Section 7 (ML Artifacts).
+!/tests/fixtures/README.md
+!/tests/fixtures/**/*.csv
+!/tests/fixtures/**/*.tsv
+!/tests/fixtures/**/*.parquet
+!/tests/fixtures/**/*.pq
 
-# Credentials and secrets
-*.pem
-*.key
-*.p12
-*.pfx
-*.crt
-*credentials*.json
-*service_account*.json
-*service-account*.json
-secrets/
-.secrets/
-*.secret
-*.secrets
+# 12. Repository Placeholders
+# .gitkeep and directory README.md placeholders remain trackable via explicit
+# per-directory exceptions above without blanket directory unignores.
