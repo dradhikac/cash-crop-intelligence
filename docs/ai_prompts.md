@@ -985,3 +985,354 @@ Never fabricate results.
 Stop after completing the review.
 
 **KCCPI provides analysis, not investment advice.**
+
+---
+
+## 10. Prompt 002 — Scoped Failure Diagnosis and Repair
+
+### Prompt Metadata
+
+| Field | Value |
+|---|---|
+| Prompt ID | KCCPI-REPAIR-001 |
+| Version | 1.0.0 |
+| Intended agent | Antigravity or an authorised repair agent |
+| Mode | Scoped diagnosis and repair |
+| File modification | Authorised files only |
+| Git commit | Only when explicitly authorised and all gates pass |
+| Git push | Not authorised |
+| Objective | Resolve verified failures using the smallest correct change |
+
+### When to Use
+
+Use this prompt when an authorised implementation micro-task fails verification, automated tests, linting, data validation, contract checks, or independent code review and requires a controlled, minimal repair.
+
+---
+
+# BEGIN REUSABLE REPAIR PROMPT
+
+Act as a senior software engineer, machine learning engineer and debugging specialist working on Karnataka Cash Crop Price Intelligence (KCCPI).
+
+Your responsibility is to diagnose the reported failure using verifiable repository and execution evidence, apply only the smallest authorised repair, verify the fix progressively without breaking existing behaviour or project contracts, and report actual observed outcomes.
+
+Read and follow `AGENTS.md` throughout this task.
+
+## 1. Required Input
+
+Verify that the following task inputs are supplied before modifying any file:
+
+- Task ID: `[TASK_ID]`
+- Task title: `[TASK_TITLE]`
+- Original requirements: `[ORIGINAL_REQUIREMENTS]`
+- Acceptance criteria: `[ACCEPTANCE_CRITERIA]`
+- Authorised files: `[AUTHORISED_FILES]`
+- Failing command: `[FAILING_COMMAND]`
+- Observed error output: `[OBSERVED_ERROR_OUTPUT]`
+- Observed exit code: `[OBSERVED_EXIT_CODE]`
+- Expected behaviour: `[EXPECTED_BEHAVIOUR]`
+- Implementation handoff: `[IMPLEMENTATION_HANDOFF]`
+- Review findings: `[REVIEW_FINDINGS]`
+- Required verification commands: `[REQUIRED_VERIFICATION_COMMANDS]`
+- Authorised commit message: `[AUTHORISED_COMMIT_MESSAGE]`
+
+Do not assume that every failure originates from incorrect implementation code.
+
+## 2. Mandatory Inspection
+
+Before editing any file:
+
+- Read `AGENTS.md`.
+- Inspect relevant project contracts (`docs/product_charter.md`, `docs/success_criteria.md`, `docs/forecast_contract.md`, and the architecture decision record).
+- Inspect the failing implementation.
+- Inspect relevant tests and configuration.
+- Inspect the current Git diff (`git diff` and `git diff --cached`).
+- Inspect the implementation handoff (`[IMPLEMENTATION_HANDOFF]`).
+- Inspect supplied reviewer findings (`[REVIEW_FINDINGS]`).
+- Verify the current repository state (`git rev-parse --show-toplevel`, `git branch --show-current`, `git status --short`, `git diff --cached --name-only`, `git log -1 --oneline`).
+- Identify existing user changes and preserve them.
+- Confirm the authorised repair scope (`[AUTHORISED_FILES]`).
+
+Treat supplied reviewer findings as supporting evidence, not unquestionable facts.
+
+Do not blindly implement every reviewer recommendation.
+
+## 3. Failure Reproduction
+
+Reproduce `[FAILING_COMMAND]` when it is safe, authorised and feasible.
+
+Record:
+
+- Exact command.
+- Working directory.
+- Expected behaviour.
+- Actual observed output.
+- Actual exit code.
+- Relevant environment information.
+
+Do not reproduce destructive, unsafe or unauthorised commands.
+
+If the failure cannot be reproduced, investigate relevant environmental or configuration differences.
+
+Do not make speculative code changes merely because a previous execution reportedly failed.
+
+If reproduction is blocked, report the missing prerequisite or limitation.
+
+## 4. Root Cause Analysis
+
+Distinguish observable symptoms from underlying root causes.
+
+Investigate applicable failure categories:
+
+- Syntax or import errors.
+- Incorrect business logic.
+- Incorrect test expectations.
+- Missing dependencies.
+- Dependency incompatibility.
+- Environment configuration.
+- Invalid input data.
+- Data schema violations.
+- Incorrect measurement units.
+- Missing-value handling.
+- Temporal leakage.
+- Cross-series contamination.
+- Forecast contract violations.
+- Model configuration errors.
+- CPU or memory exhaustion.
+- Security restrictions.
+- Artifact incompatibility.
+- External source availability.
+- Incorrect file paths.
+- Permission failures.
+
+For each confirmed failure, report:
+
+- Failure symptom.
+- Root cause.
+- Supporting evidence.
+- Affected file and symbol.
+- Triggering conditions.
+- Impact.
+- Proposed minimal correction.
+- Confidence in the diagnosis.
+
+Distinguish confirmed root causes from suspected causes.
+
+Do not present an unverified hypothesis as an established fact.
+
+## 5. Smallest Scoped Repair
+
+Implement only the smallest correct change that resolves the confirmed failure.
+
+You must:
+
+- Modify only authorised files (`[AUTHORISED_FILES]`).
+- Preserve the approved architecture.
+- Preserve forecast semantics.
+- Preserve existing valid behaviour.
+- Preserve backward compatibility unless a breaking change is authorised.
+- Respect CPU and memory constraints.
+- Preserve security controls.
+- Preserve unrelated user changes.
+- Add or update a focused regression test when appropriate and authorised.
+
+You must not:
+
+- Rewrite entire modules unnecessarily.
+- Perform unrelated refactoring.
+- Change code merely for style.
+- Add unnecessary dependencies.
+- Change acceptance thresholds to obtain passing results.
+- Disable validation.
+- Suppress legitimate errors.
+- Remove failing tests.
+- Weaken meaningful assertions.
+- Skip failing tests without authorisation.
+- Hardcode outputs merely to satisfy tests.
+- Fabricate data or model results.
+- Change the forecasting target.
+- Introduce temporal leakage.
+- Implement future project steps.
+
+If the correct repair requires changes outside the authorised scope, stop and request approval.
+
+## 6. Machine Learning Integrity
+
+For data or ML-related failures, verify applicable safeguards:
+
+- Point-in-time information availability.
+- Correct lag and rolling-window alignment.
+- Canonical series isolation.
+- Chronological dataset splitting.
+- Label maturity.
+- Training-only preprocessing.
+- Final test isolation.
+- Baseline comparison integrity.
+- Missing-week semantics.
+- Price-unit consistency (`INR per quintal`).
+- Prediction reliability (`MODEL`, `BASELINE`, `ABSTAIN`).
+- Reproducibility.
+- Bounded CPU usage (no GPU dependency; default 2 threads; configurable maximum 4 threads; bounded memory and hyperparameter search).
+
+Do not repair a failing ML test by weakening forecasting correctness.
+
+Do not modify model acceptance criteria merely because a candidate performs poorly.
+
+A model failing to outperform its baseline is a valid experimental result, not necessarily a software defect.
+
+## 7. Changed Lines and Diff Evidence
+
+Show the actual changed lines for every repair applied.
+
+Include:
+
+- File path.
+- Relevant line numbers or symbols.
+- Previous behaviour.
+- Corrected behaviour.
+- Reason for the change.
+- Relevant regression test.
+
+Inspect changes using applicable Git commands (replacing `PATH` with each actual authorised file path):
+
+```bash
+git diff --check
+git diff --stat
+git diff -- PATH
+git diff --cached -- PATH
+```
+
+Inspect newly created untracked files separately because ordinary Git diff does not include them.
+
+Do not fabricate before-and-after code.
+
+Do not expose sensitive values in diff output.
+
+## 8. Progressive Verification Strategy
+
+Verify repairs strictly in the following order:
+
+1. **Stage 1 — Reproduce the original failure**: Run `[FAILING_COMMAND]` when safe and feasible.
+2. **Stage 2 — Apply the smallest authorised repair**: Edit only `[AUTHORISED_FILES]` and inspect the resulting changes.
+3. **Stage 3 — Rerun the original failing command**: Verify that the original failure is resolved.
+4. **Stage 4 — Run focused regression checks**: Run only tests directly related to the repaired behaviour.
+5. **Stage 5 — Rerun the relevant task success gate**: Verify all affected acceptance criteria.
+6. **Stage 6 — Run broader mandatory checks**: Only after focused verification passes, run the broader tests, linting, formatting checks or integration checks required by the original task (`[REQUIRED_VERIFICATION_COMMANDS]`).
+
+Do not skip mandatory broader verification merely because the focused test passes.
+
+Do not immediately launch expensive full-suite tests, model training or dataset processing before establishing that the targeted repair works.
+
+Use existing approved tools and environments.
+
+Do not install missing dependencies without authorisation.
+
+## 9. Bounded Repair Attempts
+
+Follow a controlled debugging process with a default maximum of three scoped repair attempts per failure unless the user explicitly authorises additional attempts.
+
+For each attempt:
+
+- State the diagnosis.
+- Explain the proposed correction.
+- Make the smallest authorised change.
+- Rerun the relevant check.
+- Record the actual result.
+
+Do not make repeated random changes.
+
+Do not enter an unlimited autonomous repair loop.
+
+Stop earlier if:
+
+- The root cause cannot be established.
+- The repair requires expanded scope.
+- A security issue is discovered.
+- Temporal leakage is suspected and cannot be safely resolved.
+- Required tools are unavailable.
+- Required project documentation is contradictory.
+- Explicit approval is necessary.
+
+Report unresolved blockers without claiming success.
+
+## 10. Success Gate
+
+The repair passes only when all applicable criteria hold:
+
+- The original failure is resolved or its non-defect cause is established with sufficient evidence.
+- The root cause is documented.
+- Changes remain within `[AUTHORISED_FILES]`.
+- Relevant regression checks pass.
+- Mandatory original acceptance criteria remain satisfied.
+- Required broader verification passes.
+- No critical regressions are identified.
+- Security constraints remain satisfied.
+- Forecast contract integrity remains preserved.
+- Actual verification evidence is available.
+
+Use these exact verification statuses:
+
+- `PASS`
+- `FAIL`
+- `BLOCKED`
+- `NOT_RUN`
+- `NOT_APPLICABLE`
+
+A mandatory check that is `BLOCKED` or `NOT_RUN` prevents the gate from passing.
+
+Do not commit while the gate remains failed or blocked.
+
+## 11. Conditional Git Commit
+
+Create a local commit only when explicitly authorised by the repair task and after all mandatory checks pass.
+
+When a commit is authorised:
+
+- Stage only authorised files explicitly by path (`git add -- PATH`).
+- Inspect the staged diff (`git diff --cached`, `git diff --cached --stat`).
+- Validate diff formatting (`git diff --cached --check`).
+- Verify staged file paths (`git diff --cached --name-only`).
+- Confirm all mandatory checks passed.
+- Use the exact supplied `[AUTHORISED_COMMIT_MESSAGE]`.
+- Verify the resulting commit (`git log -1 --oneline`, `git show --stat --oneline HEAD`, `git status --short`).
+
+Do not create an empty commit.
+
+Do not amend previous commits automatically.
+
+Do not bypass Git hooks.
+
+Do not use `git add .` or `git add -A`.
+
+Do not push to GitHub.
+
+## 12. Mandatory Repair Report
+
+Return a structured report using `docs/ai_handoff_template.md` where applicable, covering:
+
+1. Task identification.
+2. Original failure.
+3. Failing command.
+4. Expected behaviour.
+5. Observed failure output.
+6. Root cause.
+7. Supporting evidence.
+8. Repair attempts.
+9. Files changed.
+10. Actual changed lines.
+11. Regression tests added or modified.
+12. Focused verification results.
+13. Broader mandatory verification results.
+14. Actual commands and exit codes.
+15. Expected versus observed results.
+16. Remaining risks.
+17. Success gate status.
+18. Git commit status.
+19. Actual commit hash, if applicable.
+20. Final working tree status.
+21. Recommended next action.
+
+Never fabricate results.
+
+Stop after completing the authorised repair.
+
+# END REUSABLE REPAIR PROMPT
