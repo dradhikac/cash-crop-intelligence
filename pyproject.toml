@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kccpi"
+version = "0.1.0"
+description = "CPU-first agricultural price intelligence and short-horizon forecasting for Karnataka cash crops."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+
+dependencies = [
+    "pandas",
+    "pyarrow",
+    "duckdb",
+    "requests",
+    "tenacity",
+    "pydantic",
+    "pandera[pandas]>=0.24",
+    "scikit-learn",
+    "xgboost>=2.0",
+    "fastapi",
+    "uvicorn",
+    "streamlit",
+    "plotly",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "httpx",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["kccpi", "kccpi.*"]
+namespaces = true
