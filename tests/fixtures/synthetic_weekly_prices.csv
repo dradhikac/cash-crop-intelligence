@@ -1,0 +1,18 @@
+series_id,state,district,market,commodity,variety,week_start,modal_price,price_unit
+SYN001,Karnataka,Synthetic District A,Synthetic Market A,Cotton,Synthetic Variety A,2025-01-06,7100,INR/quintal
+SYN001,Karnataka,Synthetic District A,Synthetic Market A,Cotton,Synthetic Variety A,2025-01-13,7200,INR/quintal
+SYN001,Karnataka,Synthetic District A,Synthetic Market A,Cotton,Synthetic Variety A,2025-01-20,7150,INR/quintal
+SYN001,Karnataka,Synthetic District A,Synthetic Market A,Cotton,Synthetic Variety A,2025-01-27,7300,INR/quintal
+SYN001,Karnataka,Synthetic District A,Synthetic Market A,Cotton,Synthetic Variety A,2025-02-03,7300,INR/quintal
+SYN001,Karnataka,Synthetic District A,Synthetic Market A,Cotton,Synthetic Variety A,2025-02-10,7400,INR/quintal
+SYN002,Karnataka,Synthetic District B,Synthetic Market B,Groundnut,Synthetic Variety B,2025-01-06,6200,INR/quintal
+SYN002,Karnataka,Synthetic District B,Synthetic Market B,Groundnut,Synthetic Variety B,2025-01-13,6100,INR/quintal
+SYN002,Karnataka,Synthetic District B,Synthetic Market B,Groundnut,Synthetic Variety B,2025-01-27,6400,INR/quintal
+SYN002,Karnataka,Synthetic District B,Synthetic Market B,Groundnut,Synthetic Variety B,2025-02-03,6300,INR/quintal
+SYN002,Karnataka,Synthetic District B,Synthetic Market B,Groundnut,Synthetic Variety B,2025-02-10,6500,INR/quintal
+SYN003,Karnataka,Synthetic District C,Synthetic Market C,Dry Chilli,Synthetic Variety C,2025-01-06,14500,INR/quintal
+SYN003,Karnataka,Synthetic District C,Synthetic Market C,Dry Chilli,Synthetic Variety C,2025-01-13,14200,INR/quintal
+SYN003,Karnataka,Synthetic District C,Synthetic Market C,Dry Chilli,Synthetic Variety C,2025-01-20,14000,INR/quintal
+SYN003,Karnataka,Synthetic District C,Synthetic Market C,Dry Chilli,Synthetic Variety C,2025-01-27,14300,INR/quintal
+SYN003,Karnataka,Synthetic District C,Synthetic Market C,Dry Chilli,Synthetic Variety C,2025-02-03,14100,INR/quintal
+SYN003,Karnataka,Synthetic District C,Synthetic Market C,Dry Chilli,Synthetic Variety C,2025-02-10,13900,INR/quintal
