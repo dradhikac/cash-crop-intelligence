@@ -1,0 +1,232 @@
+# KCCPI External Data Source Register
+#
+# This file defines the source-register contract and holds
+# source records added during subsequent verification tasks.
+#
+# UNVERIFIED means that the information has not yet been
+# established using appropriate evidence.
+#
+# This template is not an actual registered data source.
+# No external source has been verified by creating this file.
+#
+# Governance and Value Conventions:
+# - Missing or incomplete evidence must use "UNVERIFIED". Never use 0, false,
+#   or "" to conceal uncertainty; use [] only for a verified empty list.
+# - Booleans may contain true, false, or "UNVERIFIED"; numeric fields may
+#   contain a valid non-negative number or "UNVERIFIED".
+# - Mapping fields must preserve their documented structure.
+# - Historical dates use quoted "YYYY-MM-DD"; verification and evidence
+#   timestamps use quoted ISO 8601 strings with explicit timezone offsets.
+# - Do not populate verified_at unless verification actually completed.
+# - Record the source's native timezone independently of Asia/Kolkata.
+# - Public access does not authorise automated scraping; free APIs do not
+#   imply unrestricted redistribution; frequency does not equal latency;
+#   observation date is not publication date; source registration does not
+#   authorise production ingestion.
+# - Never store API keys, tokens, passwords, cookies, or secret URLs here.
+
+schema_version: "1.0.0"
+
+register_name: "KCCPI External Data Source Register"
+
+register_status: "SCHEMA_DEFINED"
+
+unknown_value: "UNVERIFIED"
+
+# Source verification states:
+# - UNVERIFIED: No sufficient verification evidence exists.
+# - PARTIALLY_VERIFIED: Some claims are supported; important checks remain incomplete.
+# - VERIFIED: Required claims are supported by evidence (does not itself approve ingestion/forecasting).
+# - UNAVAILABLE: Access could not be established during a documented verification attempt.
+# - REJECTED: Unsuitable under documented governance, quality, licensing, or point-in-time rules.
+verification_status_values:
+  - "UNVERIFIED"
+  - "PARTIALLY_VERIFIED"
+  - "VERIFIED"
+  - "UNAVAILABLE"
+  - "REJECTED"
+
+# Supported source categories.
+source_type_values:
+  - "MARKET_PRICE"
+  - "MARKET_ARRIVALS"
+  - "MARKET_PRICE_AND_ARRIVALS"
+  - "WEATHER_OBSERVATION"
+  - "WEATHER_FORECAST"
+  - "CROP_CALENDAR"
+  - "AGRICULTURAL_STATISTICS"
+  - "GOVERNMENT_POLICY"
+  - "OTHER"
+
+# Supported access mechanisms.
+access_method_values:
+  - "REST_API"
+  - "BULK_DOWNLOAD"
+  - "FILE_DOWNLOAD"
+  - "WEB_PORTAL"
+  - "MANUAL_DOWNLOAD"
+  - "OTHER"
+  - "UNVERIFIED"
+
+# Every registered source must contain these top-level fields.
+required_source_fields:
+  - source_id
+  - source_name
+  - source_type
+  - owner
+  - official_url
+  - access_method
+  - authentication
+  - pagination
+  - rate_limit
+  - historical_availability
+  - update_latency
+  - timezone
+  - units
+  - licence_terms
+  - fields
+  - limitations
+  - verified_at
+  - fallback
+  - verification_status
+  - evidence
+
+# Copy this template when registering an actual candidate source.
+# Do not treat the template itself as a registered source.
+source_template:
+
+  # Unique stable identifier (lowercase snake_case); never change merely for display renames.
+  # "UNVERIFIED" is permitted in this template only, never for an actual registered source.
+  source_id: "UNVERIFIED"
+
+  # Human-readable dataset or service name.
+  source_name: "UNVERIFIED"
+
+  # Select an approved source_type_values entry.
+  source_type: "UNVERIFIED"
+
+  # Responsible organisation or official data publisher.
+  owner: "UNVERIFIED"
+
+  # Official source website or documentation URL.
+  official_url: "UNVERIFIED"
+
+  # Data retrieval method and endpoint information.
+  access_method:
+    type: "UNVERIFIED"
+    endpoint_url: "UNVERIFIED"
+    response_format: "UNVERIFIED"
+    access_notes: "UNVERIFIED"
+
+  # Store only env-var names once established; never store actual credentials.
+  authentication:
+    required: "UNVERIFIED"
+    method: "UNVERIFIED"
+    credential_env_var: "UNVERIFIED"
+    registration_required: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  # Document how complete result sets can be retrieved.
+  pagination:
+    supported: "UNVERIFIED"
+    method: "UNVERIFIED"
+    page_size_parameter: "UNVERIFIED"
+    maximum_page_size: "UNVERIFIED"
+    termination_condition: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  # Missing or unknown limits must not be interpreted as unlimited access.
+  rate_limit:
+    requests_per_minute: "UNVERIFIED"
+    requests_per_day: "UNVERIFIED"
+    minimum_request_interval_seconds: "UNVERIFIED"
+    retry_after_supported: "UNVERIFIED"
+    documented_policy_url: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  # Distinguish documented availability from observed coverage.
+  historical_availability:
+    earliest_available_date: "UNVERIFIED"
+    latest_available_date: "UNVERIFIED"
+    documented_coverage: "UNVERIFIED"
+    observed_coverage: "UNVERIFIED"
+    geographic_coverage: "UNVERIFIED"
+    commodity_coverage: "UNVERIFIED"
+    historical_access_method: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  # Distinguish observation date, publication timestamp, first-seen, availability,
+  # ingestion, revision history, and documented vs observed reporting delay.
+  update_latency:
+    publication_frequency: "UNVERIFIED"
+    documented_latency: "UNVERIFIED"
+    observed_latency: "UNVERIFIED"
+    publication_timestamp_available: "UNVERIFIED"
+    revision_history_available: "UNVERIFIED"
+    availability_timestamp_basis: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  # Record the source timezone independently before canonical conversion to Asia/Kolkata.
+  timezone: "UNVERIFIED"
+
+  # Replace with verified field-to-unit mappings when available.
+  units: "UNVERIFIED"
+
+  # Public accessibility does not establish scraping or redistribution permission.
+  licence_terms:
+    licence_name: "UNVERIFIED"
+    licence_url: "UNVERIFIED"
+    terms_url: "UNVERIFIED"
+    automated_access_permitted: "UNVERIFIED"
+    academic_use_permitted: "UNVERIFIED"
+    redistribution_permitted: "UNVERIFIED"
+    attribution_requirements: "UNVERIFIED"
+    restrictions: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  # Replace with a list of documented source field definitions.
+  fields: "UNVERIFIED"
+
+  # Replace with a list of documented limitations.
+  limitations: "UNVERIFIED"
+
+  # ISO 8601 timestamp with explicit timezone offset after actual verification.
+  verified_at: "UNVERIFIED"
+
+  # Fallback must document definition, unit, coverage, availability, and licence compatibility.
+  # Do not silently substitute incompatible data, fabricate rows, or zero-fill outages.
+  fallback:
+    alternative_source_ids: "UNVERIFIED"
+    compatibility_requirements: "UNVERIFIED"
+    failure_behaviour: "UNVERIFIED"
+    notes: "UNVERIFIED"
+
+  verification_status: "UNVERIFIED"
+
+  # Replace with a list of supporting evidence records.
+  evidence: "UNVERIFIED"
+
+# Shape of a future source-field definition (do not finalise production schema here).
+field_definition_template:
+  source_field_name: "UNVERIFIED"
+  canonical_field_name: "UNVERIFIED"
+  description: "UNVERIFIED"
+  data_type: "UNVERIFIED"
+  unit: "UNVERIFIED"
+  nullable: "UNVERIFIED"
+  example_value: "UNVERIFIED"
+  availability_notes: "UNVERIFIED"
+  transformation_notes: "UNVERIFIED"
+
+# Shape of a future supporting evidence record.
+evidence_record_template:
+  evidence_type: "UNVERIFIED"
+  reference_url: "UNVERIFIED"
+  retrieved_at: "UNVERIFIED"
+  verified_claims: "UNVERIFIED"
+  verification_method: "UNVERIFIED"
+  notes: "UNVERIFIED"
+
+# Register actual sources in subsequent authorised tasks.
+# An empty list means no sources have been registered yet.
+sources: []
