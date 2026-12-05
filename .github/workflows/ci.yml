@@ -1,0 +1,76 @@
+name: KCCPI Offline CI
+
+"on":
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kccpi-ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Python 3.11 - Lint and Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+      KCCPI_N_JOBS: "2"
+      KCCPI_TIMEZONE: "Asia/Kolkata"
+      KCCPI_LOG_LEVEL: "INFO"
+      KCCPI_RANDOM_SEED: "42"
+
+      KCCPI_DATA_GOV_IN_API_KEY: ""
+      KCCPI_WEATHER_API_KEY: ""
+
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      NUMEXPR_NUM_THREADS: "2"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.lock
+
+      - name: Verify Python runtime
+        run: |
+          python --version
+          python -c "import sys; assert sys.version_info[:2] == (3, 11), 'Python 3.11 required'"
+
+      - name: Install resolved dependencies
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps -e ".[dev]"
+
+      - name: Verify dependency consistency
+        run: python -m pip check
+
+      - name: Run Ruff linting
+        run: python -m ruff check .
+
+      - name: Verify application settings
+        run: |
+          python -c "from kccpi.settings import get_settings; s = get_settings(); assert s.timezone == 'Asia/Kolkata'; assert s.n_jobs == 2; print('Application settings verified')"
+
+      - name: Verify CLI help
+        run: python -m kccpi --help
+
+      - name: Run offline automated tests
+        run: python -m pytest tests -q
