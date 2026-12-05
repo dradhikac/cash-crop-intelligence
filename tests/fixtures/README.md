@@ -65,9 +65,7 @@ from pathlib import Path
 import pandas as pd
 
 
-fixture_path = Path(
-    "tests/fixtures/synthetic_weekly_prices.csv"
-)
+fixture_path = Path("tests/fixtures/synthetic_weekly_prices.csv")
 
 prices = pd.read_csv(
     fixture_path,

@@ -250,7 +250,7 @@ Illustrative DataFrame memory inspection:
 
 ```python
 memory_bytes = df.memory_usage(deep=True).sum()
-memory_mib = memory_bytes / (1024 ** 2)
+memory_mib = memory_bytes / (1024**2)
 ```
 
 DataFrame memory usage reported by `memory_usage` is not equivalent to total OS process memory.
