@@ -1272,3 +1272,506 @@ sources:
         verified_claims: "Plaintext HTTP 200 confirming 4 Karnataka divisions and Belgaum/Dharwar district APMC directory tables naming Cotton, Dry Chilly, and Groundnut; meanwhile http://www.remsl.in/index.php/price-d showed only placeholder text ('PriceDashboard TUR') and http://krishimaratavahini.kar.nic.in/reports/Main_Rep.aspx failed DNS resolution."
         verification_method: "Bounded HTTP GET inspection (strict HTTPS attempted first and failed TLS verification)."
         notes: "Recorded http:// URLs accurately as observed plaintext responses."
+
+  - source_id: "nasa_power_daily"
+    source_name: "NASA POWER Daily Agroclimatology Point API (Data v10 / Daily API v2.10.5)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "National Aeronautics and Space Administration (NASA) Langley Research Center — Prediction Of Worldwide Energy Resources (POWER) Project, NASA Earth Science Division"
+    official_url: "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"
+
+    access_method:
+      type: "REST_API"
+      endpoint_url: "https://power.larc.nasa.gov/api/temporal/daily/point"
+      response_format: "Analysis-ready JSON, CSV, NetCDF, ASCII, or ICASA (AG community); JSON and CSV verified live via HTTP 200."
+      access_notes: "Selected PRIMARY operational weather data acquisition source for KCCPI (Step 30 decision: Scenario B). Directly queryable by point coordinates (latitude, longitude), YYYYMMDD start/end bounds, community=AG, and up to 20 parameters per single-point request, with no API key required and zero additional Python dependencies."
+
+    authentication:
+      required: false
+      method: "No authentication, OAuth, or API key required for NASA POWER public Daily REST API."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "KCCPI_WEATHER_API_KEY in .env.example / settings.py is NOT required when ingesting from NASA POWER."
+
+    pagination:
+      supported: false
+      method: "Single HTTP GET returns the full requested YYYYMMDD start-to-end daily series for one point coordinate; chunk multi-year acquisitions across bounded coordinate batches (deduplicated to unique MERRA-2 grid cells)."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "Maximum 20 parameters per single-point submission (regional endpoint limited to 1 parameter)."
+      termination_condition: "Single response covers [start, end] inclusive; missing or out-of-range dates carry fill_value (-999.0) rather than omitting keys."
+      notes: "Verified JSON responses returned all 14 dates (20210908..20210921) and all 17 dates (20261120..20261206) in single requests under 1.7s."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"
+      notes: "Official docs publish no fixed req/min quota but state verbatim: 'Warning: If your application persists in requesting the same relative location, it will potentially be blocked.' KCCPI ingestion must map markets/districts to unique 0.5 deg x 0.625 deg grid cells, cache responses locally, use sequential or <= 2 bounded workers, and wait >= 0.5-1.0s between requests."
+
+    historical_availability:
+      earliest_available_date: "1981-01-01"
+      latest_available_date: "2026-12-01"
+      documented_coverage: "MERRA-2 meteorological archive from 1981-01-01 to 1-2 months behind real time, extended to Near Real Time (~2 days nominal lag) by GMAO GEOS-IT; radiation (CERES SYN1deg / FLASHFlux) and high-resolution IMERG precipitation (0.1 deg, UTC-only, from 1998-06-01) also served."
+      observed_coverage: "Verified 14/14 valid days for 2021-09-08 to 2021-09-21 (Hubballi and Raichur) and 12/17 valid meteorological days for 2026-11-20 to 2026-12-06 under time-standard=LST (latest valid date 2026-12-01 LST; 2026-12-02 under time-standard=UTC; ALLSKY_SFC_SW_DWN latest valid 2026-11-29 LST; IMERG_PRECTOT returned -999.0 across 2026-11-20..2026-12-06 under both LST and UTC)."
+      geographic_coverage: "Global WGS84 grids; meteorological MERRA-2/GEOS-IT native grid is 0.5 deg latitude x 0.625 deg longitude (~55 km x 69 km over Karnataka); CERES SYN1deg solar grid is 1.0 deg x 1.0 deg."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "GET https://power.larc.nasa.gov/api/temporal/daily/point?parameters=...&community=AG&latitude=...&longitude=...&start=YYYYMMDD&end=YYYYMMDD&time-standard=LST&format=JSON"
+      notes: "Covers 1,911 of 1,916 days (99.7%) of KCCPI's target weather window (2021-09-08 to 2026-12-06) as of 2026-12-07 IST, excluding only the trailing 5-day NRT latency tail."
+
+    update_latency:
+      publication_frequency: "Daily"
+      documented_latency: "GMAO GEOS-IT near-real-time meteorology nominal ~2 days; finalized GMAO MERRA-2 reanalysis lags ~1-2+ months behind real time (POWER docs recommend ending climate trend analyses 2 months behind NRT)."
+      observed_latency: "On 2026-12-07T23:20+05:30: PRECTOTCORR, T2M, T2M_MAX, T2M_MIN, RH2M, and WS2M populated through 2026-12-01 (6-day lag in LST; 2026-12-02 or 5-day lag in UTC); ALLSKY_SFC_SW_DWN populated through 2026-11-29 LST (8-day lag)."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "Daily GEOS-IT values are appended at ~2-6 days lag and subsequently superseded every several months when finalized MERRA-2 fields arrive; JSON header.sources records whether a slice came from MERRA2 vs GEOSIT, but per-row publication/revision timestamps are not exposed."
+      notes: "To prevent silent backfill leakage or preliminary GEOS-IT vs finalized MERRA-2 drift, KCCPI must record ingested_at, time_standard, and header.sources metadata, and treat trailing ~2 months as provisional GEOS-IT."
+
+    timezone: "LST (Local Solar Time, default, ~UTC+5h00m over 75 deg E Karnataka, within ~30 min of Asia/Kolkata) or UTC via explicit time-standard=UTC."
+
+    units:
+      PRECTOTCORR: "mm/day"
+      T2M: "C"
+      T2M_MAX: "C"
+      T2M_MIN: "C"
+      RH2M: "%"
+      WS2M: "m/s"
+      ALLSKY_SFC_SW_DWN: "MJ/m^2/day"
+      IMERG_PRECTOT: "mm/day"
+
+    licence_terms:
+      licence_name: "NASA Earth Science Open Data / Public Data Product Referencing Policy"
+      licence_url: "https://power.larc.nasa.gov/docs/referencing/"
+      terms_url: "https://power.larc.nasa.gov/docs/referencing/"
+      automated_access_permitted: true
+      academic_use_permitted: true
+      redistribution_permitted: "PARTIALLY_VERIFIED"
+      attribution_requirements: "Include both POWER Reference (NASA Langley Research Center POWER project funded through NASA Earth Science Division) and POWER Data Reference (service name, version number e.g. Daily API v2.10.5 / Data v10, and date accessed). Send publication/report notice to larc-power-project@mail.nasa.gov and notify POWER team upon redistribution."
+      restrictions: "Avoid repeated queries to identical relative locations or automated rate abuse (docs warn requests may be blocked)."
+      notes: "NASA POWER provides public analysis-ready endpoints expressly for programmatic user applications."
+
+    fields:
+      - source_field_name: "PRECTOTCORR"
+        canonical_field_name: "precipitation_mm"
+        description: "Bias-corrected total surface precipitation from MERRA-2 (historical) / GEOS-IT (NRT tail)."
+        data_type: "float"
+        unit: "mm/day"
+        nullable: false
+        example_value: "5.38"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST; uses fill_value=-999.0 for unavailable trailing days."
+        transformation_notes: "Convert exact fill_value (-999.0) to missing/NaN before aggregation; never replace missing days with 0.0."
+      - source_field_name: "T2M"
+        canonical_field_name: "temperature_mean_c"
+        description: "Daily average dry-bulb air temperature at 2 meters above surface."
+        data_type: "float"
+        unit: "C"
+        nullable: false
+        example_value: "23.65"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Verify T2M_MIN <= T2M <= T2M_MAX after converting -999.0 fill values to null."
+      - source_field_name: "T2M_MAX"
+        canonical_field_name: "temperature_max_c"
+        description: "Daily maximum of hourly 2-meter air temperatures."
+        data_type: "float"
+        unit: "C"
+        nullable: false
+        example_value: "27.49"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Convert -999.0 to null."
+      - source_field_name: "T2M_MIN"
+        canonical_field_name: "temperature_min_c"
+        description: "Daily minimum of hourly 2-meter air temperatures."
+        data_type: "float"
+        unit: "C"
+        nullable: false
+        example_value: "21.39"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Convert -999.0 to null."
+      - source_field_name: "RH2M"
+        canonical_field_name: "relative_humidity_pct"
+        description: "Daily average relative humidity at 2 meters."
+        data_type: "float"
+        unit: "%"
+        nullable: false
+        example_value: "86.81"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Validate bounds [0, 100] after nulling -999.0."
+      - source_field_name: "WS2M"
+        canonical_field_name: "wind_speed_2m_ms"
+        description: "Daily average wind speed at 2 meters above surface."
+        data_type: "float"
+        unit: "m/s"
+        nullable: false
+        example_value: "5.29"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Convert -999.0 to null; validate >= 0."
+      - source_field_name: "ALLSKY_SFC_SW_DWN"
+        canonical_field_name: "solar_radiation_mj_m2_day"
+        description: "All-sky surface shortwave downward solar irradiance (CERES SYN1deg historical / FLASHFlux NRT)."
+        data_type: "float"
+        unit: "MJ/m^2/day"
+        nullable: false
+        example_value: "15.75"
+        availability_notes: "Coarser 1.0 deg x 1.0 deg grid; lagged to 2026-11-29 LST on 2026-12-07 test."
+        transformation_notes: "Optional secondary feature; note 1.0 deg resolution and slightly longer NRT lag."
+
+    limitations:
+      - "Gridded reanalysis/model estimates (0.5 deg x 0.625 deg, ~55 km x 69 km over Karnataka) rather than direct IMD APMC rain-gauge measurements; local orographic convection (e.g., Western Ghats vs Deccan plateau) can differ from grid-box averages."
+      - "Recent trailing ~1-2 months come from GMAO GEOS-IT (lacking MERRA-2 surface rain-gauge precipitation normalization) until finalized MERRA-2 updates arrive; silent historical revision can occur inside that window."
+      - "Observed ~5-6 calendar-day NRT lag for meteorology (last populated 2026-12-01 LST / 2026-12-02 UTC on 2026-12-07) and ~8-day lag for FLASHFlux solar irradiance."
+      - "IMERG_PRECTOT (0.1 deg) is unavailable in LST (returns -999.0) and also returned -999.0 for 2026-11-20..2026-12-06 under UTC."
+      - "Daily grid average elevation (e.g., 627.7m at Hubballi, 370.49m at Raichur) can smooth steep micro-climates unless site-elevation or local caveats are noted."
+
+    verified_at: "2026-12-07T23:20:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "imd_daily_gridded_rainfall"
+        - "imd_daily_gridded_temperature"
+      compatibility_requirements: "Historical IMD 0.25 deg rainfall (1901-2025) and 1.0 deg temperature (1951-2025) use different grid geometries, calendar cutoffs (stopping at 2025 in yearly archives), and UNDEF sentinels (-999.0 vs 99.9); compatible only for offline post-hoc calibration/cross-check, not drop-in real-time substitution."
+      failure_behaviour: "Treat -999.0 or HTTP outages as explicit missing weather observations; respect documented lag cutoff rules and never forward-fill or zero-fill rain/temperature silently."
+      notes: "Do not silently splice IMD 2021-2025 gauge rainfall into 2026 NASA POWER reanalysis within a single training feature without explicit regime indicator or separate evaluation."
+
+    verification_status: "VERIFIED"
+
+    evidence:
+      - evidence_type: "API_OPENAPI_AND_PARAMETER_CATALOG"
+        reference_url: "https://power.larc.nasa.gov/api/temporal/daily/openapi.json"
+        retrieved_at: "2026-12-07T23:18:00+05:30"
+        verified_claims: "HTTP 200 OpenAPI v3.0.2 specification for POWER Daily API v2.10.5 and /api/system/manager/parameters?community=AG&temporal=daily returning 152 daily AG parameter definitions, exact units, and MERRA-2/IMERG/POWER descriptions."
+        verification_method: "Bounded HTTP GET inspection against official NASA POWER API metadata endpoints."
+        notes: "No credentials required."
+      - evidence_type: "BOUNDED_API_SAMPLE_VERIFICATION"
+        reference_url: "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,RH2M,WS2M,ALLSKY_SFC_SW_DWN&community=AG&longitude=75.1240&latitude=15.3647&start=20210908&end=20210921&time-standard=LST&format=JSON"
+        retrieved_at: "2026-12-07T23:20:00+05:30"
+        verified_claims: "5 bounded live requests (JSON and CSV; Hubballi 75.1240E/15.3647N and Raichur 77.3544E/16.2070N; 2021-09-08..21 and 2026-11-20..12-06; LST and UTC) all succeeded with HTTP 200 in 0.58-1.62s; confirmed 14/14 valid historical days with 0 physical bound violations, MERRA2->GEOSIT transition, exact NRT lag (last populated 2026-12-01 LST / 2026-12-02 UTC), and LST exclusion of IMERG_PRECTOT."
+        verification_method: "Bounded Python requests execution with strict TLS verification and programmatic sanity checks."
+        notes: "Samples stored only in temporary scratch directory outside repository."
+
+  - source_id: "imd_daily_gridded_rainfall"
+    source_name: "IMD Pune CMPG High-Resolution Daily Gridded Rainfall Dataset (0.25 deg x 0.25 deg)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "India Meteorological Department (IMD), Climate Monitoring and Prediction Group (CMPG), Climate Research & Services, Pune, Ministry of Earth Sciences, Government of India"
+    official_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+      response_format: "Yearly HTML POST form (action=RF25.php, NetCDF .nc) and sibling Binary form (Rainfall_25_Bin.html, .grd) for 1901-2025; separate daily Real-time Binary form at https://imdpune.gov.in/cmpg/Realtimedata/Rainfall/Rain_Download.html (.grd)."
+      access_notes: "Role: CROSS_CHECK_ONLY (not selected as primary automated source). Annual archive dropdown stops at 2025 (missing all of 2026); acquiring 2026 requires ~340 separate single-date POST requests to Real-time Binary .grd forms (241x281 grid vs archive 135x129 grid) and binary/NetCDF parsers outside core repo dependencies."
+
+    authentication:
+      required: false
+      method: "No login observed on public CMPG Griddata and Realtimedata HTML download forms."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Distinct from dsp.imdpune.gov.in which requires enrolment and charges."
+
+    pagination:
+      supported: false
+      method: "One calendar year per manual HTML select submission (1901-2025) on Griddata; one single calendar date per submission on Realtimedata."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "1 year per POST (Griddata archive) or 1 day per POST (Realtimedata)."
+      termination_condition: "Single binary or NetCDF file per selection."
+      notes: "No date-range JSON/REST query API exists on imdpune.gov.in."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No public API rate-limit documentation published on CMPG Griddata pages."
+
+    historical_availability:
+      earliest_available_date: "1901-01-01"
+      latest_available_date: "2025-12-31"
+      documented_coverage: "Page description states 1901-2024 (124 years), while HTML <select> options run from 2025 back to 1901; companion Real-time Rainfall binary page offers daily files."
+      observed_coverage: "Form options verified up to year 2025 on Rainfall_25_NetCDF.html and Rainfall_25_Bin.html; 2026 is absent from annual archives. Actual .nc/.grd binary payloads were not bulk-downloaded during Step 30 verification."
+      geographic_coverage: "Indian landmass: 135 x 129 grid from 6.5N, 66.5E to 38.5N, 100.0E at 0.25 deg x 0.25 deg resolution (Griddata archive); 241 x 281 grid on Real-time Rainfall/GPM forms."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "Interactive browser POST form per year (RF25.php) for NetCDF or Binary."
+      notes: "Covers 2021-09-08 to 2025-12-31 (~82% of KCCPI's 2021-09 to 2026-12 window) in yearly NetCDF files, leaving a 2026 operational/archive gap without single-day binary scraping."
+
+    update_latency:
+      publication_frequency: "Yearly (CMPG Griddata archive) / Daily (CMPG Realtimedata single-day binary)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "Annual archive lags into the following year (2026 absent on 2026-12-07); Real-time form requires manual single-date selection."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Not documented with machine-readable SLAs."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      rf: "mm"
+
+    licence_terms:
+      licence_name: "IMD Pune CMPG Citation & Disclaimer Notice (Pai et al., 2014)"
+      licence_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+      terms_url: "https://dsp.imdpune.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Cite Pai D.S., Latha Sridhar, Rajeevan M., Sreejith O.P., Satbhai N.S. and Mukhopadhyay B. (2014), MAUSAM 65(1):1-18."
+      restrictions: "IMD disclaims all liability; commercial reproduction terms on dsp.imdpune.gov.in prohibit reproduction for commercial purposes without permission; automated bulk form scraping permission is UNVERIFIED."
+      notes: "High academic credibility as Indian rain-gauge reference."
+
+    fields:
+      - source_field_name: "rf"
+        canonical_field_name: "precipitation_mm"
+        description: "Daily gridded rainfall over India at 0.25 deg x 0.25 deg (135 x 129 grid in NetCDF/GrADS binary)."
+        data_type: "float"
+        unit: "mm"
+        nullable: false
+        example_value: "UNVERIFIED"
+        availability_notes: "UNDEF value documented in sample GrADS .ctl as -999.0; yearly NetCDF covers 1901-2025."
+        transformation_notes: "Requires netCDF4/xarray or scipy/struct binary reader (not installed in KCCPI core pyproject.toml)."
+
+    limitations:
+      - "Annual NetCDF/Binary archive ends at 2025 on 2026-12-07; does not cover 2026-01-01 to 2026-12-06."
+      - "Rainfall only — temperature, humidity, wind speed, and solar irradiance must come from separate pages or binary files."
+      - "2026 real-time files are single-date raw .grd binary POST submissions on a 241 x 281 grid (different geometry from 135 x 129 archive)."
+      - "No REST API or machine-readable JSON/CSV download."
+
+    verified_at: "2026-12-07T23:22:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "nasa_power_daily"
+      compatibility_requirements: "Use only for optional offline post-hoc gauge validation/calibration against NASA POWER PRECTOTCORR across overlapping 2021-2025 historical dates."
+      failure_behaviour: "Proceed with primary nasa_power_daily dataset if IMD CMPG forms are unavailable."
+      notes: "Retained as reference/cross-check benchmark only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "WEB_FORM_AND_METADATA_INSPECTION"
+        reference_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+        retrieved_at: "2026-12-07T23:16:00+05:30"
+        verified_claims: "HTTP 200 HTML confirming 0.25 deg x 0.25 deg grid (135x129, 6.5N-38.5N, 66.5E-100.0E, mm, UNDEF -999.0), POST form RF25.php with yearly dropdown options 1901-2025 (2026 absent), Pai et al. (2014) citation, and companion Rain_Download.html real-time daily binary forms (241x281)."
+        verification_method: "Bounded HTTP GET inspection of official imdpune.gov.in HTML pages without bulk payload download."
+        notes: "Binary/NetCDF payload contents not extracted locally during Step 30."
+
+  - source_id: "imd_daily_gridded_temperature"
+    source_name: "IMD Pune CMPG Daily Gridded Maximum & Minimum Temperature Datasets (1.0 deg x 1.0 deg Binary)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "India Meteorological Department (IMD), Climate Monitoring and Prediction Group (CMPG), Climate Research & Services, Pune, Ministry of Earth Sciences, Government of India"
+    official_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+      response_format: "Raw Fortran/C unformatted direct-access binary (.grd) via yearly HTML POST forms (Max_1_Bin.html -> maxtemp.php and Min_1_Bin.html -> mintemp.php); companion daily real-time binary forms at Max1_Download.html and Min1_Download.html."
+      access_notes: "Not selected for KCCPI ingestion. Coarser 1.0 deg x 1.0 deg resolution (~111 km vs NASA POWER ~55 km), raw .grd binary only (no NetCDF/CSV/JSON on checked Griddata Max/Min forms), yearly archive stops at 2025, and missing 2026 requires per-day HTML form scraping."
+
+    authentication:
+      required: false
+      method: "No login observed on public CMPG Max_1_Bin.html / Min_1_Bin.html forms."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Public HTML POST form per year or per day."
+
+    pagination:
+      supported: false
+      method: "One calendar year per manual form submission (1951-2025); one single date per submission on Realtimedata."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "1 year per POST (archive) or 1 day per POST (real-time)."
+      termination_condition: "Single raw binary .grd file per submission."
+      notes: "Separate downloads required for Tmax and Tmin."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No rate-limit policy published."
+
+    historical_availability:
+      earliest_available_date: "1951-01-01"
+      latest_available_date: "2025-12-31"
+      documented_coverage: "Page text states 1951-2024 daily 1.0 x 1.0 deg; dropdown options run 2025 back to 1951. Companion Realtimedata/maxone and minone forms note availability from 2019-01-01."
+      observed_coverage: "Verified 2025 max year option in both Max_1_Bin.html and Min_1_Bin.html (2026 absent). Binary .grd files were not bulk-downloaded."
+      geographic_coverage: "Indian region 31 x 31 grid: Lat 7.5N to 37.5N (1.0 deg step), Lon 67.5E to 97.5E (1.0 deg step)."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "Interactive HTML POST per year/variable."
+      notes: "Covers 2021-09 to 2025-12 only in annual archives; 1.0 deg resolution puts large sections of Karnataka agro-climatic zones into single cells."
+
+    update_latency:
+      publication_frequency: "Yearly (archive) / Daily (real-time .grd)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "Annual archive ends at 2025 on 2026-12-07; real-time pages offer day-by-day .grd selection."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "UNVERIFIED"
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      tmax: "C"
+      tmin: "C"
+
+    licence_terms:
+      licence_name: "IMD Pune CMPG Data Disclaimer"
+      licence_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+      terms_url: "https://dsp.imdpune.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Cite IMD / Srivastava et al. climatological documentation as instructed by IMD Pune."
+      restrictions: "Commercial reproduction terms on dsp.imdpune.gov.in restrict non-permitted commercial redistribution; no automated API."
+      notes: "Raw binary format requires custom struct unpacking matching C/Fortran layout."
+
+    fields:
+      - source_field_name: "tmax"
+        canonical_field_name: "temperature_max_c"
+        description: "Daily gridded maximum temperature on 31 x 31 (1.0 deg) grid."
+        data_type: "float32"
+        unit: "C"
+        nullable: false
+        example_value: "UNVERIFIED"
+        availability_notes: "UNDEF missing value documented on page as 99.9."
+        transformation_notes: "Raw IEEE/binary sequential read required; note UNDEF 99.9 differs from rainfall UNDEF -999.0."
+      - source_field_name: "tmin"
+        canonical_field_name: "temperature_min_c"
+        description: "Daily gridded minimum temperature on 31 x 31 (1.0 deg) grid."
+        data_type: "float32"
+        unit: "C"
+        nullable: false
+        example_value: "UNVERIFIED"
+        availability_notes: "UNDEF missing value documented on page as 99.9."
+        transformation_notes: "Raw IEEE/binary sequential read required."
+
+    limitations:
+      - "Coarse 1.0 deg x 1.0 deg spatial grid (~111 km), half the linear meteorological resolution of NASA POWER (0.5 deg x 0.625 deg)."
+      - "Annual archive stops at 2025; 2026 requires per-day binary form scraping."
+      - "Raw .grd binary format only on audited Griddata pages; lacks Tmean, RH2M, WS2M, and solar radiation."
+      - "Different missing-value sentinel (99.9) compared to IMD gridded rainfall (-999.0)."
+
+    verified_at: "2026-12-07T23:24:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "nasa_power_daily"
+      compatibility_requirements: "Not compatible for direct drop-in replacement with NASA POWER 0.5 deg x 0.625 deg; post-hoc station/gridded cross-check only."
+      failure_behaviour: "Use primary nasa_power_daily temperature fields (T2M, T2M_MAX, T2M_MIN)."
+      notes: "Optional historical cross-check only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "WEB_FORM_AND_METADATA_INSPECTION"
+        reference_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+        retrieved_at: "2026-12-07T23:22:00+05:30"
+        verified_claims: "HTTP 200 HTML for Max_1_Bin.html, Min_1_Bin.html, Max1_Download.html, and Min1_Download.html confirming 1.0 x 1.0 deg (31x31 grid, 7.5N-37.5N, 67.5E-97.5E, C, UNDEF 99.9) binary .grd format and 1951-2025 annual dropdown (2026 absent)."
+        verification_method: "Bounded HTTP GET HTML inspection."
+        notes: "Binary .grd files not downloaded."
+
+  - source_id: "imd_realtime_api_and_dsp"
+    source_name: "IMD API Management Portal (api.imd.gov.in) & Data Service Portal (dsp.imdpune.gov.in)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "India Meteorological Department (IMD), Ministry of Earth Sciences, Government of India"
+    official_url: "https://api.imd.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://api.imd.gov.in/public/api_reference.html"
+      response_format: "api.imd.gov.in: JWT-protected JSON endpoints (real-time/24h/7-day forecast only); dsp.imdpune.gov.in: email-mediated requisition portal for historical station observations."
+      access_notes: "REJECTED for KCCPI historical ingestion. api.imd.gov.in exposes no historical multi-year time-series endpoints and returned HTTP 401 ('API key missing') without JWT registration. dsp.imdpune.gov.in requires manual registration/Certificate of Undertaking, fee payments via Bharatkosh for commercial users, and email-dispatched manual requests rather than an automated reproducible API."
+
+    authentication:
+      required: true
+      method: "api.imd.gov.in uses account registration + JWT API key; dsp.imdpune.gov.in uses enrolment approval with ID Card, Certificate of Undertaking, and Bharatkosh (NTRP) payment receipt upload."
+      credential_env_var: "UNVERIFIED"
+      registration_required: true
+      notes: "No account or paid requisition was initiated."
+
+    pagination:
+      supported: false
+      method: "Not applicable — api.imd.gov.in endpoints serve current/latest bulletins without historical date-range queries; dsp.imdpune.gov.in caps manual requests at ~10,00,000 records."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "NOT_APPLICABLE"
+      notes: "Verified across all 35 endpoints listed on api_reference.html."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "https://api.imd.gov.in/"
+      notes: "Authenticated portal access required to view API key quotas."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "api.imd.gov.in: real-time / last-24h / 5-7 day forecast / seasonal outlooks only; dsp.imdpune.gov.in: historical DRMS/surface station records upon paid/approved requisition."
+      observed_coverage: "Unauthenticated GET https://api.imd.gov.in/api/v1/districtrainfall returned HTTP 401; dsp.imdpune.gov.in Delivery Report shows manual request queue (e.g., 95 requests / 57 completed in Dec 2026 so far)."
+      geographic_coverage: "All India (api.imd.gov.in real-time stations/districts; dsp.imdpune.gov.in station list)."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "Manual web requisition + email delivery (DSP only); none on api.imd.gov.in."
+      notes: "Neither sub-portal provides an open reproducible historical daily API for 2021-2026."
+
+    update_latency:
+      publication_frequency: "Real-time / Daily (api.imd.gov.in); On-request (dsp.imdpune.gov.in)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "DSP Delivery Report lists 1-46 min average processing after receipt of payment/certificates."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      temperature: "deg C (api.imd.gov.in current_wx)"
+      rainfall_24h: "mm (api.imd.gov.in current_wx / cityforecast)"
+
+    licence_terms:
+      licence_name: "IMD DSP Terms & Disclaimer"
+      licence_url: "https://dsp.imdpune.gov.in/"
+      terms_url: "https://dsp.imdpune.gov.in/home_categories.php"
+      automated_access_permitted: false
+      academic_use_permitted: "PARTIALLY_VERIFIED"
+      redistribution_permitted: false
+      attribution_requirements: "Category undertaking / IMD attribution required."
+      restrictions: "DSP explicitly states: 'Reproducing the material published in this website for commercial purpose is not permitted, unless and otherwise permission is obtained from the competent authority.' Fee structure: 100% charges for Commercial [C], 50% concession for Research/Educational [I], nil for Students [S] / Govt [G] / IMD [D] with institutional undertaking."
+      notes: "Fee and institutional paperwork barriers make DSP unsuitable for open reproducible automated pipelines."
+
+    fields:
+      - source_field_name: "Past_24_hrs_Rainfall"
+        canonical_field_name: "NOT_APPLICABLE"
+        description: "0830 IST previous day to 0830 IST current day city forecast rainfall field documented on api.imd.gov.in."
+        data_type: "numeric"
+        unit: "mm"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Real-time / short-horizon forecast API only; historical multi-year queries unavailable."
+        transformation_notes: "Do not use forecast fields as historical meteorological features."
+
+    limitations:
+      - "api.imd.gov.in is real-time / 7-day forecast only (no historical 2021-2026 archive API) and requires JWT key (HTTP 401 without token)."
+      - "dsp.imdpune.gov.in requires formal registration, institutional undertaking/ID upload, BharatKosh NTRP payment for commercial/non-student users, and manual email fulfillment."
+      - "Commercial redistribution prohibited without competent authority approval."
+
+    verified_at: "2026-12-07T23:18:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "nasa_power_daily"
+      compatibility_requirements: "Reject for KCCPI historical ingestion; use nasa_power_daily instead."
+      failure_behaviour: "Do not attempt unauthorized credential use or form automation against api.imd.gov.in or dsp.imdpune.gov.in."
+      notes: "Documented strictly for completeness of IMD evaluation."
+
+    verification_status: "REJECTED"
+
+    evidence:
+      - evidence_type: "API_AUTH_AND_DSP_POLICY_INSPECTION"
+        reference_url: "https://api.imd.gov.in/public/api_reference.html"
+        retrieved_at: "2026-12-07T23:16:00+05:30"
+        verified_claims: "HTTP 200 api_reference.html confirmed 35 real-time/forecast endpoints without multi-year date-range parameters; unauthenticated GET https://api.imd.gov.in/api/v1/districtrainfall returned HTTP 401 ('API key missing'); dsp.imdpune.gov.in/home_categories.php and home_paymentprocedure_indian.php confirmed enrolment documents, BharatKosh NTRP fee categories, and email-based delivery."
+        verification_method: "Bounded HTTP GET inspection and single unauthenticated endpoint check."
+        notes: "Strict TLS passed on both hosts."
