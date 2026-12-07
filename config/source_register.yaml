@@ -982,3 +982,293 @@ sources:
         verified_claims: "HTTP 200 HTML ('e-NAM | Trade Details' — 'ReMS Price Dissemination') confirming table id='karnatakaGrid', State/APMC/Commodity/From date (dd/mm/yy)/Refresh controls, 7 columns (Commodity, Max Price(Rs.), Min Price(Rs.), Modal Price(Rs.), Sold(Qty), Total Arrival(Qty), Unit), and absence of export buttons."
         verification_method: "Bounded HTTP GET inspection of /dashboard/rems HTML without invoking internal client-side endpoints."
         notes: "AngularJS custom_angularjs.js requires live browser execution to inspect populated rows."
+
+  - source_id: "rems_public_prices"
+    source_name: "Karnataka ReMS Unified Market Platform (UMP) — Consolidated Daily Arrivals & Price Ticker"
+    source_type: "MARKET_PRICE_AND_ARRIVALS"
+    owner: "Rashtriya e Market Services Private Limited (ReMSL) — 50:50 joint venture of Government of Karnataka and NCDEX e-Markets Limited (NeML)"
+    official_url: "https://ka54.remsl.in/UMPeMandi/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://ka54.remsl.in/UMPeMandi/"
+      response_format: "Interactive AngularJS ui-grid modal ('Consolidated Daily Arrivals') rendered in browser; grid export menu explicitly disabled (enableGridMenu: false) and no CSV/Excel export controls present."
+      access_notes: "Role: CROSS_CHECK_ONLY (NO_EXPORT_FOUND / API UNVERIFIED). https://ka54.remsl.in/UMPeMandi/ and https://trader.remsl.in/UMPeMandi/ serve valid HTTPS (HTTP 200). Full UMP trading and MIS screens require stakeholder login (UserId, Password, CAPTCHA; Form 37A registration per registration guidelines). Corporate site https://www.remsl.in/index.php/price-d fails strict HTTPS TLS validation (self-signed certificate) and over plaintext HTTP shows only static placeholder text ('PriceDashboard TUR')."
+
+    authentication:
+      required: false
+      method: "No login required to open the public Consolidated Daily Arrivals modal link on https://ka54.remsl.in/UMPeMandi/; trader/official UMP portals require registered UserId, Password, and CAPTCHA (Form 37A APMC licence)."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "No official public API or researcher API key registration is documented on remsl.in or ka54.remsl.in/UMPeMandi/. No ReMS API key variable should be added."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "AngularJS ui-grid renders totalPages/totalRows in UI, while controller sets enablePaginationControls: false."
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "No public API pagination contract exists."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "API availability is UNVERIFIED; no documented rate limits."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "UNVERIFIED"
+      geographic_coverage: "Karnataka UMP APMCs (market selector marketCodeDesc populated client-side; https://remsl.in also lists divisions under Karnataka)."
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "Single date field ('todaysDate' / consolidatedDailyArrivals.marketDate) in Consolidated Daily Arrivals modal; no multi-date range export exists."
+      notes: "Historical coverage remains UNVERIFIED; not demonstrated as a multi-year batch source."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Ticker modal displays single marketDate without documented observation-level publication timestamps or revision logs."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      price_units: "Price columns Min Price, Max Price, Modal Price pair with UOM column; exact unit values remain UNVERIFIED in live rows."
+      arrival_units: "Total Arrival (key TH_TotalArrivalQtl suggests quintals in resource keys) and Sold pair with UOM column; exact units remain UNVERIFIED without live row inspection."
+
+    licence_terms:
+      licence_name: "ReMSL Copyright and Privacy Policy (Terms of Use referenced in Privacy Policy without dedicated public Terms URL)"
+      licence_url: "UNVERIFIED"
+      terms_url: "http://www.remsl.in/index.php/about-us/privacy-policy"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Corporate site footers state 'Copyright©2016 REMS Pvt.Ltd. All rights reserved' and 'Copyright©2019 REMS Pvt.Ltd. All rights reserved'."
+      restrictions: "ReMSL Privacy Policy states use of ReMSL Services is subject to Privacy Policy and Terms of Use (latter URL not located publicly) and covers user/trade personal information; no public open data licence or bulk scraping permission exists."
+      notes: "Note: https://www.remsl.in/index.php/about-us/privacy-policy fails TLS (self-signed cert); readable only over plaintext http://www.remsl.in/."
+
+    fields:
+      - source_field_name: "commodity"
+        canonical_field_name: "commodity_id"
+        description: "Commodity name in Consolidated Daily Arrivals grid (Variety and Grade columns absent)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in NewLoggedInController.js columnDefs; live values require interactive browser execution."
+        transformation_notes: "Missing Variety/Grade limits direct variety-level joins against AGMARKNET."
+      - source_field_name: "uom"
+        canonical_field_name: "UNVERIFIED"
+        description: "Unit of measurement string (displayName: 'UOM')."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; exact runtime values unverified."
+        transformation_notes: "Verify before any numeric unit conversion."
+      - source_field_name: "totalArrival"
+        canonical_field_name: "UNVERIFIED"
+        description: "Total arrival quantity (resource key TH_TotalArrivalQtl)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; distinct from Sold."
+        transformation_notes: "Verify UOM vs AGMARKNET Metric Tonnes before cross-checking."
+      - source_field_name: "sold"
+        canonical_field_name: "UNVERIFIED"
+        description: "Quantity sold on UMP platform (resource key TH_SOLD)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; platform sold quantity is not total mandi arrivals."
+        transformation_notes: "Never merge Sold into mandi arrivals."
+      - source_field_name: "minPrice"
+        canonical_field_name: "UNVERIFIED"
+        description: "Minimum price (resource key TH_MINPRICE)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; currency/unit unverified on live rows."
+        transformation_notes: "Confirm INR per quintal before comparing."
+      - source_field_name: "maxPrice"
+        canonical_field_name: "UNVERIFIED"
+        description: "Maximum price (resource key TH_MaxPrice)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs."
+        transformation_notes: "Confirm INR per quintal before comparing."
+      - source_field_name: "modalPrice"
+        canonical_field_name: "modal_price"
+        description: "Modal price (resource key TH_ModelPrice)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; auction modal price vs APMC modal price comparability requires live check."
+        transformation_notes: "Cross-check only; do not overwrite AGMARKNET modal prices."
+
+    limitations:
+      - "No official public API verified (API availability UNVERIFIED / NOT_DOCUMENTED); internal AngularJS CommonService calls are browser-internal."
+      - "No CSV, Excel, or PDF dataset export exists: active ui-grid config sets enableGridMenu: false (NO_EXPORT_FOUND)."
+      - "Corporate site https://www.remsl.in/* fails strict HTTPS TLS validation (self-signed certificate), and http://www.remsl.in/index.php/price-d renders only static placeholder text."
+      - "Host Chrome DevTools MCP unavailable (Node v20.18.0 < 20.19.0), leaving live Karnataka market rows, commodity labels, units, and historical depth UNVERIFIED."
+      - "PIB release PRID=1620050 documents official e-NAM <-> UMP SSO interoperability launched 2020-05-01; upstream overlap with AGMARKNET Karnataka APMC reports is UNVERIFIED."
+
+    verified_at: "2026-12-07T22:47:00+05:30"
+
+    fallback:
+      alternative_source_ids: "UNVERIFIED"
+      compatibility_requirements: "ReMS is NOT an approved fallback or replacement for agmarknet_mandi_prices."
+      failure_behaviour: "Keep role strictly CROSS_CHECK_ONLY; skip visual cross-check when unavailable without altering primary data."
+      notes: "No ReMS API credential setting exists; do not merge ReMS quantities/prices into primary datasets."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "UMP_PORTAL_AND_CONTROLLER_INSPECTION"
+        reference_url: "https://ka54.remsl.in/UMPeMandi/"
+        retrieved_at: "2026-12-07T22:45:30+05:30"
+        verified_claims: "HTTP 200 valid HTTPS serving UMP Version 7.0.0.146 login portal plus Consolidated Daily Arrivals modal (#dailyArrivalsModal) with 7 columns (commodity, uom, totalArrival, sold, minPrice, maxPrice, modalPrice), single date field todaysDate, and enableGridMenu: false in NewLoggedInController.js."
+        verification_method: "Bounded HTTP GET of https://ka54.remsl.in/UMPeMandi/ and public static controller NewLoggedInController.js?ver=43 without invoking private backend endpoints or bypassing login."
+        notes: "https://trader.remsl.in/ and https://ka.remsl.in/Login/LoginHome.aspx also redirect cleanly to ka54.remsl.in/UMPeMandi/."
+      - evidence_type: "INTEROPERABILITY_AND_TLS_INSPECTION"
+        reference_url: "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1620050&lang=2&reg=48"
+        retrieved_at: "2026-12-07T22:44:10+05:30"
+        verified_claims: "HTTP 200 PIB MoAFW press release dated 01 May 2020 documenting e-NAM integration with Karnataka ReMS UMP via Single Sign On and Hubli-Kurnool live groundnut/maize trading; meanwhile https://www.remsl.in/ and https://remsl.in/ failed strict TLS verification (self-signed certificate)."
+        verification_method: "Bounded HTTP GET verification of PIB release and TLS/HTTP checks on remsl.in."
+        notes: "Proves institutional UMP <-> e-NAM interoperability while corporate https://www.remsl.in/ lacks valid CA TLS certificate."
+
+  - source_id: "rems_market_reference"
+    source_name: "ReMSL Karnataka UMP Market Directory Pages"
+    source_type: "OTHER"
+    owner: "Rashtriya e Market Services Private Limited (ReMSL)"
+    official_url: "http://remsl.in/index.php/ump-market"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "http://remsl.in/index.php/ump-market"
+      response_format: "Static HTML division index linking to Karnataka district market tables (Market, Major Commodities, Major Trade days, Address, Phone)."
+      access_notes: "Role: MARKET_REFERENCE_INFORMATION / CROSS_CHECK_ONLY (VISIBLE_NOT_DOWNLOADABLE). Notice https://remsl.in/index.php/ump-market failed TLS (self-signed certificate), so content was inspected over plaintext HTTP (http://remsl.in/index.php/ump-market and district pages e.g. belgaum-market-details, dharwar-market-details). Source_type OTHER covers qualitative APMC reference directories."
+
+    authentication:
+      required: false
+      method: "No authentication required on static HTML directory pages."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "Read-only reference HTML; no API credentials needed."
+
+    pagination:
+      supported: false
+      method: "Static HTML table per district page."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "NOT_APPLICABLE"
+      notes: "Not a paginated API."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Static CMS pages; no documented API rate limits."
+
+    historical_availability:
+      earliest_available_date: "NOT_APPLICABLE"
+      latest_available_date: "NOT_APPLICABLE"
+      documented_coverage: "Lists 4 Karnataka divisions (Bangalore, Mysore, Belgaum, Gulbarga) and constituent districts."
+      observed_coverage: "Inspected Belagavi (Bailahongal, Gokak, Athani, Kudachi, Nandagada, Nippani) and Dharwad (Dharwad, Annigeri, Hubli, Kalaghatagi, Kundagola) district market tables naming Cotton, Groundnut, and Dry Chilly among major commodities."
+      geographic_coverage: "Karnataka agricultural marketing divisions."
+      commodity_coverage: "Qualitative 'Major Commodities' text per APMC (e.g. Hubli: Cotton, Dry Chilly, Groundnut; Bailahongal: Cotton, Soyabean; Athani: Maize, Groundnut)."
+      historical_access_method: "NOT_APPLICABLE"
+      notes: "Reference directory only; contains no time-series prices or quantities."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Static Joomla CMS pages copyright 2016; currency of market list is UNVERIFIED."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      price_units: "NOT_APPLICABLE"
+      arrival_units: "NOT_APPLICABLE"
+
+    licence_terms:
+      licence_name: "ReMSL Copyright Notice (Copyright 2016 REMS Pvt.Ltd. All rights reserved)"
+      licence_url: "UNVERIFIED"
+      terms_url: "http://www.remsl.in/index.php/about-us/privacy-policy"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Copyright©2016 REMS Pvt.Ltd. All rights reserved."
+      restrictions: "No open data licence or bulk scraping permission documented; HTTPS self-signed TLS defect."
+      notes: "Use strictly as read-only contextual reference for Karnataka APMC reconciliation."
+
+    fields:
+      - source_field_name: "Market"
+        canonical_field_name: "market_id"
+        description: "APMC market name listed in district table."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "false"
+        example_value: "Hubli"
+        availability_notes: "Observed on plaintext http://remsl.in/index.php/belgaum-division/dharwar-market-details."
+        transformation_notes: "Do not assume exact string parity with AGMARKNET names (e.g. 'Hubli' vs 'APMC Hubballi')."
+      - source_field_name: "Major Commodities"
+        canonical_field_name: "UNVERIFIED"
+        description: "Comma-separated major crops traded at the APMC."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "Cotton, Dry Chilly, Groundnut"
+        availability_notes: "Observed text column; spelling varies (e.g. 'Dry Chilly' vs AGMARKNET 'Dry Chillies')."
+        transformation_notes: "Qualitative indicator only, not authoritative historical coverage."
+      - source_field_name: "Major Trade days"
+        canonical_field_name: "UNVERIFIED"
+        description: "Scheduled APMC market trading days."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "All working days"
+        availability_notes: "Useful context for distinguishing scheduled non-trading days from missing data."
+        transformation_notes: "Needs verification before treating as current calendar."
+
+    limitations:
+      - "HTTPS fails strict TLS verification (self-signed certificate); only plaintext HTTP returned 200."
+      - "Static CMS HTML tables (Copyright 2016); contains no downloadable CSV/JSON dataset and no time-series observations."
+      - "Spelling differences vs AGMARKNET (e.g., 'Dry Chilly' vs 'Dry Chillies', 'Hubli' vs 'APMC Hubballi')."
+
+    verified_at: "2026-12-07T22:47:00+05:30"
+
+    fallback:
+      alternative_source_ids: "UNVERIFIED"
+      compatibility_requirements: "Reference context only; not a fallback dataset."
+      failure_behaviour: "Proceed with AGMARKNET canonical market mapping if remsl.in is unreachable."
+      notes: "Secondary qualitative reference only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "CMS_DIRECTORY_HTML_INSPECTION"
+        reference_url: "http://remsl.in/index.php/ump-market"
+        retrieved_at: "2026-12-07T22:45:00+05:30"
+        verified_claims: "Plaintext HTTP 200 confirming 4 Karnataka divisions and Belgaum/Dharwar district APMC directory tables naming Cotton, Dry Chilly, and Groundnut; meanwhile http://www.remsl.in/index.php/price-d showed only placeholder text ('PriceDashboard TUR') and http://krishimaratavahini.kar.nic.in/reports/Main_Rep.aspx failed DNS resolution."
+        verification_method: "Bounded HTTP GET inspection (strict HTTPS attempted first and failed TLS verification)."
+        notes: "Recorded http:// URLs accurately as observed plaintext responses."
