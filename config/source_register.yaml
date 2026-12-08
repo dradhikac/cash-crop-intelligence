@@ -1775,3 +1775,470 @@ sources:
         verified_claims: "HTTP 200 api_reference.html confirmed 35 real-time/forecast endpoints without multi-year date-range parameters; unauthenticated GET https://api.imd.gov.in/api/v1/districtrainfall returned HTTP 401 ('API key missing'); dsp.imdpune.gov.in/home_categories.php and home_paymentprocedure_indian.php confirmed enrolment documents, BharatKosh NTRP fee categories, and email-based delivery."
         verification_method: "Bounded HTTP GET inspection and single unauthenticated endpoint check."
         notes: "Strict TLS passed on both hosts."
+
+  - source_id: "central_des_crop_apy"
+    source_name: "Central DES Legacy Crops APY Web Portal (data.desagri.gov.in)"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Directorate of Economics and Statistics (DES), Department of Agriculture & Farmers Welfare, Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://data.desagri.gov.in/website/crops-apy-report-web"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://data.desagri.gov.in/website/crops-apy-report-web"
+      response_format: "UNVERIFIED (both HTTPS and HTTP requests timed out during Step 31 verification)."
+      access_notes: "Supplied starting URL timed out (25s HTTPS ConnectTimeout and 12s HTTP ConnectTimeout) despite NIC DNS resolution; Central DA&FW APY web reporting and APIs have transitioned to the Unified Portal for Agricultural Statistics (https://upag.gov.in/ and https://data.upag.gov.in/)."
+
+    authentication:
+      required: "UNVERIFIED"
+      method: "UNVERIFIED"
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: "UNVERIFIED"
+      notes: "Endpoint unreachable during Step 31 inspection."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "UNVERIFIED"
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "Endpoint unreachable."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Endpoint unreachable."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "UNAVAILABLE during Step 31 (ConnectTimeout on data.desagri.gov.in and desagri.gov.in on 2026-12-08)."
+      geographic_coverage: "UNVERIFIED"
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "Transitioned to upag_crop_apy (https://upag.gov.in/)."
+      notes: "Do not depend on data.desagri.gov.in for reproducible KCCPI acquisition."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Endpoint unreachable."
+
+    timezone: "Asia/Kolkata"
+
+    units: "UNVERIFIED"
+
+    licence_terms:
+      licence_name: "UNVERIFIED"
+      licence_url: "UNVERIFIED"
+      terms_url: "UNVERIFIED"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "UNVERIFIED"
+      restrictions: "Host unresponsive during Step 31 verification."
+      notes: "Refer to successor source upag_crop_apy."
+
+    fields: "UNVERIFIED"
+
+    limitations:
+      - "https://data.desagri.gov.in/website/crops-apy-report-web and https://desagri.gov.in/ timed out on both HTTPS and HTTP on 2026-12-08."
+      - "Central DA&FW APY services have transitioned to https://upag.gov.in/ and https://data.upag.gov.in/."
+
+    verified_at: "2026-12-08T22:59:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "upag_crop_apy"
+        - "karnataka_des_crop_apy"
+      compatibility_requirements: "OPTIONAL_SUPPORTING_DATASET for retrospective analysis only; core KCCPI price+weather forecasting remains independent."
+      failure_behaviour: "Proceed with upag_crop_apy (optional EDA export) and karnataka_des_crop_apy (reference PDFs); core forecasting never fails if absent."
+      notes: "No automated fallback into production forecasting features."
+
+    verification_status: "UNAVAILABLE"
+
+    evidence:
+      - evidence_type: "HTTP_AND_DNS_CONNECTION_CHECK"
+        reference_url: "https://data.desagri.gov.in/website/crops-apy-report-web"
+        retrieved_at: "2026-12-08T22:59:00+05:30"
+        verified_claims: "DNS resolved data.desagri.gov.in to 164.100.114.165 and desagri.gov.in to 164.100.114.118, but HTTPS GET (25s timeout) and HTTP GET (12s timeout) failed with ConnectTimeout."
+        verification_method: "Bounded socket DNS check and Python requests GET probes."
+        notes: "Transition to UPAg portal confirmed on upag.gov.in and data.upag.gov.in."
+
+  - source_id: "upag_crop_apy"
+    source_name: "UPAg (Unified Portal for Agricultural Statistics) — Area, Production & Yield & Horticulture Reports"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Department of Agriculture & Farmers Welfare (DA&FW), Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://upag.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://data.upag.gov.in/docs"
+      response_format: "Interactive React web dashboards on https://upag.gov.in/ with Excel export ('Download Excel'); OAuth2PasswordBearer JSON OpenAPI v1.0.0 documented on https://data.upag.gov.in/docs (/redoc, /api/v1/openapi.json)."
+      access_notes: "Role: OPTIONAL_SUPPORTING_DATASET (RETROSPECTIVE_EDA / DASHBOARD_CONTEXT only; EXCLUDED_PENDING_VERIFICATION for forecast features due to unverified historical district publication vintages). Unauthenticated calls to data.upag.gov.in returned HTTP 401 ('Not authenticated'); public web Excel export is visible in JS bundles (VISIBLE_NOT_TESTED — Chrome DevTools MCP unavailable on host)."
+
+    authentication:
+      required: false
+      method: "No login required to open public https://upag.gov.in/ web dashboards/reports; OAuth2 bearer login (POST /v1/upag/api-data-share/login with registered approved credentials) required on https://data.upag.gov.in/."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "Web portal export requires no credentials; API Data Share requires portal registration and approval ('Connect to UPAg' / 'Approve User'). Do not add API credentials to .env for optional EDA use."
+
+    pagination:
+      supported: true
+      method: "OpenAPI /sources/{source_name} schemas include integer limit and offset parameters; APYDistrictwiseRequest filters by state_id, season_id, uomkey, crop_year, district_keys, and crop_keys; web Excel exports filtered view."
+      page_size_parameter: "limit"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "ResponseSuccessModel returns totalRecords and data array."
+      notes: "Not tested end-to-end because data.upag.gov.in requires OAuth2 credentials."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "https://data.upag.gov.in/docs"
+      notes: "No explicit rate-limit quota exposed in openapi.json."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "Web UI i18n bundles define July-June agricultural crop years, Kharif/Rabi/Summer seasons, First/Second/Third/Fourth/Final Advance Estimates, District Area, Production & Yield (DISTRICT_WISE_FINAL_APY), and Horticulture reports."
+      observed_coverage: "Static React portal (upag.gov.in) HTTP 200 and OpenAPI spec (data.upag.gov.in/api/v1/openapi.json) HTTP 200 verified; live Karnataka district/year table population UNVERIFIED without OAuth2 login or browser JS execution."
+      geographic_coverage: "All India states and districts (filterable by state_id and district_keys in APYDistrictwiseRequest); JS bundle explicitly notes 'Advance Estimates covers only major states'."
+      commodity_coverage: "JS UI bundles reference Cotton (including cotton_bt / cotton_nonbt progress fields), Oilseeds, and Horticulture reports; exact Karnataka table spellings (e.g. Dry Chillies vs Red Chillies) remain UNVERIFIED pending export inspection."
+      historical_access_method: "Manual 'Download Excel' export on https://upag.gov.in/ or approved OAuth2 requests via POST /v1/upag/api-data-share/apy/districtwise."
+      notes: "District-level dated publication-vintage archives were not observed; historical APY tables appear as latest revised/final figures (LATEST_REVISED_VALUES_ONLY / PUBLICATION_DATES_UNVERIFIED)."
+
+    update_latency:
+      publication_frequency: "Seasonal / Annual (1st-3rd/4th Advance Estimates and Final Estimates per July-June crop year)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "Per-row district publication timestamps were not observed in OpenAPI schemas or public web bundles; Advance Estimate stage codes exist but exact district archival history is UNVERIFIED."
+      notes: "Unsuitable as historical forecasting features until point-in-time vintage reproducibility is proven."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      area: "Hectares / Thousand Hectares (exact UOM selectable via uomkey / crop unit rules)"
+      production: "Tonnes / Lakh Tonnes; Cotton in Bales / Lakh Bales (1 Bale = 170 kg lint)"
+      yield: "Kg/Ha (verified in UPAg JS labels 'Yield (kg/ha)')"
+
+    licence_terms:
+      licence_name: "UPAg Copyright Policy & Terms of Use (DA&FW / DAD-IT)"
+      licence_url: "https://upag.gov.in/"
+      terms_url: "https://upag.gov.in/"
+      automated_access_permitted: "PARTIALLY_VERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "PARTIALLY_VERIFIED"
+      attribution_requirements: "Prominent source acknowledgement required; Copyright Policy states material may be reproduced free of charge after taking proper permission by email, accurately and not in a misleading context."
+      restrictions: "Third-party copyrighted content requires separate permission; framing prohibited; unauthorised data modification prohibited under Indian IT Act (2000)."
+      notes: "Official Open API exists for approved registered users on data.upag.gov.in; web scraping/reverse-engineering of internal frontend APIs is not authorised."
+
+    fields:
+      - source_field_name: "crop_year"
+        canonical_field_name: "agricultural_year"
+        description: "July-to-June agricultural crop year."
+        data_type: "integer"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Mandatory filter in APYDistrictwiseRequest (integer crop_year)."
+        transformation_notes: "Never map an entire July-June agricultural year onto Jan 1 or back-fill before estimate release date."
+      - source_field_name: "season_id"
+        canonical_field_name: "season"
+        description: "Agricultural season identifier (e.g., Kharif, Rabi, Summer, Whole Year)."
+        data_type: "integer"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Mandatory filter in APYDistrictwiseRequest."
+        transformation_notes: "Never sum Total/Whole Year aggregates together with constituent Kharif/Rabi/Summer rows."
+      - source_field_name: "Area"
+        canonical_field_name: "area_hectares"
+        description: "Crop area harvested / cultivated as described on UPAg Crop Estimation portal."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Original unit depends on selected UOM; normalize to hectares only after verifying exported column header."
+        transformation_notes: "Distinguish area harvested from progressive sown area."
+      - source_field_name: "Production"
+        canonical_field_name: "production_tonnes"
+        description: "Estimated crop production (Cotton reported in bales of 170 kg lint; Groundnut and Chillies in tonnes/lakh tonnes)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Do not equate Cotton 170 kg lint bales directly with seed cotton (kapas) mandi weight without a verified ginning ratio."
+        transformation_notes: "Preserve original bales/tonnes unit alongside any derived conversion."
+      - source_field_name: "Yield"
+        canonical_field_name: "yield_kg_per_hectare"
+        description: "Crop productivity per unit area."
+        data_type: "numeric"
+        unit: "Kg/Ha"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Observed UI label 'Yield (kg/ha)'."
+        transformation_notes: "Cross-check Yield against Production/Area noting Cotton 170 kg lint bale convention."
+
+    limitations:
+      - "OAuth2 API on https://data.upag.gov.in/ returned HTTP 401 ('Not authenticated') without registered credentials."
+      - "Web SPA https://upag.gov.in/ requires interactive browser JS execution; Download Excel button was observed in source code (VISIBLE_NOT_TESTED) because Chrome DevTools MCP is unavailable on this host."
+      - "District-level historical publication vintages and release timestamps are UNVERIFIED — cannot establish point-in-time feature eligibility."
+      - "Exact exported CSV/XLSX column schema, Karnataka Dry Chillies label, and Cotton lint vs kapas basis inside district tables remain UNVERIFIED without a downloaded sample."
+
+    verified_at: "2026-12-08T23:03:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "karnataka_des_crop_apy"
+      compatibility_requirements: "OPTIONAL_SUPPORTING_DATASET for retrospective EDA only; annual agricultural statistics are never required by core price+weather forecasting."
+      failure_behaviour: "Proceed with price, arrival, and NASA POWER weather pipelines if UPAg export or API access is unavailable."
+      notes: "Do not silently substitute into forecasting features."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "OPENAPI_SPEC_AND_AUTH_PROBE"
+        reference_url: "https://data.upag.gov.in/api/v1/openapi.json"
+        retrieved_at: "2026-12-08T23:00:00+05:30"
+        verified_claims: "HTTP 200 OpenAPI v1.0.0 schema ('UPAg API Data Share') confirming OAuth2PasswordBearer security, /apy/districtwise, /apy/statewise, /apy/districtwise/filter, /crop/production, and /crop/master; 4 unauthenticated endpoint probes returned HTTP 401 ('Not authenticated')."
+        verification_method: "Bounded HTTP GET/POST verification via Python requests with strict TLS."
+        notes: "No credentials created or used."
+      - evidence_type: "PORTAL_JS_BUNDLE_INSPECTION"
+        reference_url: "https://upag.gov.in/"
+        retrieved_at: "2026-12-08T23:02:00+05:30"
+        verified_claims: "HTTP 200 HTML + main-8a4185f0.3aa8328f.js i18n dictionary confirming 'Download Excel', 'District Area, Production & Yield', July-June crop year definition, First/Second/Third/Fourth/Final Advance Estimates stages, 'Yield (kg/ha)', Bales/Lakh Tonnes UOMs, 'Advance Estimates covers only major states', Copyright Policy (permission by email + attribution), and 'Connect to UPAg' registration workflow."
+        verification_method: "Static HTTP GET inspection of served JS bundles without calling internal frontend endpoints."
+        notes: "Live browser export testing blocked by Node v20.18.0 < 20.19.0 for Chrome DevTools MCP."
+
+  - source_id: "karnataka_des_crop_apy"
+    source_name: "Karnataka DES Fully Revised Estimates of Principal Crops, TRS/ICS, Hobli Yield & Economic Survey PDFs"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Directorate of Economics and Statistics (DES), Government of Karnataka"
+    official_url: "https://des.karnataka.gov.in/29/reports/en"
+
+    access_method:
+      type: "FILE_DOWNLOAD"
+      endpoint_url: "https://des.karnataka.gov.in/29/reports/en"
+      response_format: "Static English PDF reports downloadable via HTTP GET without login (no CSV, XLSX, or REST API)."
+      access_notes: "Role: OPTIONAL_SUPPORTING_DATASET (RETROSPECTIVE_EDA / authoritative Karnataka state cross-check reference; EXCLUDED_PENDING_VERIFICATION for point-in-time forecasting). Publishes Fully Revised Estimates (FRE) of Principal Crops continuously from 1980-81 through 2023-24 (44 PDFs), Timely Reporting Scheme (TRS) 2017-18..2024-25, ICS 2019-20..2024-25, Hobli Average Yield (/31/reports/en), Karnataka at a Glance (/32/reports/en), and Economic Survey (/48/economics-survey/en)."
+
+    authentication:
+      required: false
+      method: "No authentication or login required on public PDF report tables."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "All audited report links are open HTTP/HTTPS downloads."
+
+    pagination:
+      supported: false
+      method: "One HTML table listing annual report PDFs on /29/reports/en."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single PDF download per agricultural year."
+      notes: "Manual inspection/extraction required because files are formatted PDFs."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard static portal file serving."
+
+    historical_availability:
+      earliest_available_date: "1980-07-01"
+      latest_available_date: "2024-06-30"
+      documented_coverage: "Fully Revised Estimates (FRE) listed annually from 1980-81 to 2023-24 on /29/reports/en; TRS and ICS area/crop-estimation methodological reports cover up to 2024-25; Economic Survey up to 2025-26 on /48/economics-survey/en."
+      observed_coverage: "Verified HTTP 200 HTML listing all 44 FRE rows (1980-81..2023-24) and verified HTTP 200 PDF HEAD metadata for 2022-23 FRE (4,375,924 B, Last-Modified Mon, 26 Feb 2024), 2023-24 FRE (3,479,370 B, Last-Modified Thu, 13 Nov 2025), 2024-25 TRS (4,976,690 B, Last-Modified Tue, 01 Dec 2026), KAG 2023-24 (76 MB), and Economic Survey 2025-26 (15.1 MB). Full PDF tables were not downloaded/parsed in Step 31."
+      geographic_coverage: "Karnataka State and Karnataka Districts (plus Hobli/GP yield PDFs under /31/reports/en)."
+      commodity_coverage: "Principal crops in Karnataka; exact inclusion/spelling of Cotton (lint vs kapas), Groundnut, and Dry Chillies inside 2021-24 FRE PDFs requires optional PDF inspection."
+      historical_access_method: "Direct PDF URL download from https://des.karnataka.gov.in/29/reports/en."
+      notes: "2024-25 and 2025-26 FRE PDFs are not yet published on /29/reports/en as of 2026-12-08, confirming substantial publication lag (~16 months after June end of crop year)."
+
+    update_latency:
+      publication_frequency: "Annual"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "~16 months post-crop-year observed for 2023-24 FRE PDF (server Last-Modified: Thu, 13 Nov 2025 GMT for crop year ending June 2024); 2024-25 TRS area report Last-Modified: Tue, 01 Dec 2026."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "Server Last-Modified header provides file upload timestamp only, not guaranteed original gazette/press release timestamp; only Fully Revised Estimates (FRE) are archived per year (no Advance Estimate historical vintages)."
+      notes: "Explicit proof that annual FRE statistics arrive long after weekly market horizons and cannot be assigned to earlier weeks."
+
+    timezone: "Asia/Kolkata"
+
+    units: "UNVERIFIED"
+
+    licence_terms:
+      licence_name: "Karnataka DES Website Policies (UNVERIFIED — HTTP 500/404 on footer policy endpoints)"
+      licence_url: "UNVERIFIED"
+      terms_url: "https://des.karnataka.gov.in/info/Terms+&+Conditions/en"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "PARTIALLY_VERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Cite Directorate of Economics and Statistics, Government of Karnataka."
+      restrictions: "Footer routes /info/Copyright+Policy/en and /info/Terms+&+Conditions/en returned HTTP 500 and CMS PDF policy links returned HTTP 404 during Step 31 inspection."
+      notes: "Treat redistribution terms as UNVERIFIED; keep raw PDFs local and never commit to Git."
+
+    fields:
+      - source_field_name: "Fully Revised Estimates (PDF tables)"
+        canonical_field_name: "UNVERIFIED"
+        description: "District-wise area, production, and yield tables in annual Karnataka DES PDF publications."
+        data_type: "string"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "PDF-only; automated PDF extraction is not in KCCPI's core dependency stack."
+        transformation_notes: "Manual inspection or future optional PDF extraction only; retain strictly for retrospective EDA / ground-truth validation."
+
+    limitations:
+      - "PDF-only format (1-76 MB reports); no machine-readable CSV, XLSX, or REST API."
+      - "Fully Revised Estimates (FRE) lag ~16+ months after agricultural year end (latest FRE is 2023-24; 2024-25 and 2025-26 FRE absent on 2026-12-08)."
+      - "No historical Advance Estimate vintages published on /29/reports/en (LATEST_REVISED_VALUES_ONLY)."
+      - "Website Copyright/Terms pages returned HTTP 500 / 404 during verification."
+
+    verified_at: "2026-12-08T23:05:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "upag_crop_apy"
+      compatibility_requirements: "OPTIONAL_SUPPORTING_DATASET for retrospective verification only."
+      failure_behaviour: "Proceed cleanly without Karnataka DES PDFs; core KCCPI forecasting pipeline does not depend on annual crop statistics."
+      notes: "Useful reference for checking Karnataka district reorganisations (e.g., Vijayanagara split) and FRE reconciliation."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_REPORT_TABLE_AND_HEAD_CHECK"
+        reference_url: "https://des.karnataka.gov.in/29/reports/en"
+        retrieved_at: "2026-12-08T23:05:00+05:30"
+        verified_claims: "HTTP 200 listing Fully Revised Estimates PDFs 1980-81..2023-24, TRS 2017-18..2024-25, ICS 2019-20..2024-25, plus Hobli yield (/31/reports/en) and Economic Survey (/48/economics-survey/en); HEAD checks confirmed 2022-23 FRE (4.38 MB, Last-Modified 2024-02-26), 2023-24 FRE (3.48 MB, Last-Modified 2025-11-13), 2024-25 TRS (4.98 MB, Last-Modified 2026-12-01), and Economic Survey 2025-26 (15.1 MB, Last-Modified 2026-03-10)."
+        verification_method: "Bounded HTTP GET HTML inspection and HTTP HEAD requests without bulk PDF downloads."
+        notes: "Policy routes returned HTTP 500/404."
+
+  - source_id: "official_crop_production_estimates"
+    source_name: "DA&FW / PIB National Advance & Final Crop Production Releases & Horticulture Estimates"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Department of Agriculture & Farmers Welfare (DA&FW) & Press Information Bureau (PIB), Government of India"
+    official_url: "https://www.pib.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://www.pib.gov.in/PressReleasePage.aspx"
+      response_format: "Timestamped HTML Press Releases on pib.gov.in (national Advance/Final production estimates) and linked DA&FW Horticulture Excel workbooks (.xls via agriwelfare.gov.in)."
+      access_notes: "Role: CROSS_CHECK_ONLY (verifies national publication timestamps, estimate stages, Cotton 170 kg lint bale convention, and seasonality; NOT suitable as Karnataka district-level APY dataset because PIB releases aggregate All-India totals and exclude Dry Chillies from major-crop Advance Estimates)."
+
+    authentication:
+      required: false
+      method: "No authentication required on public PIB press releases."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Signed cloud-storage URLs for DA&FW .xls files expire quickly and must be accessed via permanent DA&FW web pages."
+
+    pagination:
+      supported: false
+      method: "Individual PRID release URLs per estimation milestone."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single release document per milestone."
+      notes: "Manual release lookup."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard public government press portal."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "2026-11-26"
+      documented_coverage: "Inspected dated PIB releases for 2024-25 1st AE Kharif (2024-11-05), 2025-26 1st AE Kharif (2025-11-26), 2025-26 2nd AE Kharif+Rabi (2026-03-10), and 2025-26 Final + 2026-27 1st AE Kharif (2026-11-26), plus Horticulture Final Estimates 2024-25 (.xls) and 2025-26 3rd AE (Nov 2026)."
+      observed_coverage: "4 PIB press releases verified HTTP 200 with exact IST timestamps; PRID 2342093 confirms Cotton 280.06 lakh bales (170 kg each) and Groundnut 131.71 lakh tonnes for 2025-26 Final."
+      geographic_coverage: "All-India national totals in PIB press releases (not Karnataka district-level APY breakdowns)."
+      commodity_coverage: "Cotton (lint in bales of 170 kg each) and Groundnut (in LMT / million tonnes) in principal-crop Advance Estimates; Dry Chillies is tracked separately under DA&FW Horticulture Statistics Division ('Red Chillies (Dried)')."
+      historical_access_method: "Individual PRID press releases on pib.gov.in; no bulk API."
+      notes: "Proves real publication cadence lags crop harvest/sowing significantly (e.g., 1st Kharif AE released in Nov; 2nd AE in Mar; Final in Nov of following year)."
+
+    update_latency:
+      publication_frequency: "Milestone-based (1st, 2nd, 3rd Advance Estimates + Final Estimates per July-June agricultural year)"
+      documented_latency: "1st AE (Kharif) ~Nov; 2nd AE (Kharif+Rabi) ~Mar; 3rd AE ~May; Final ~Nov of following year (approx. +5 to +17 months relative to season start)."
+      observed_latency: "Verified directly from PIB timestamps: 2024-25 1st AE on 2024-11-05; 2025-26 1st AE on 2025-11-26; 2025-26 2nd AE on 2026-03-10; 2025-26 Final on 2026-11-26."
+      publication_timestamp_available: true
+      revision_history_available: "PARTIALLY_VERIFIED"
+      availability_timestamp_basis: "Exact IST release timestamps ('Posted On: DD MMM YYYY HH:MM PM by PIB Delhi') apply to national PIB press releases, NOT district-level Karnataka tables."
+      notes: "Demonstrates that national-only release timestamps cannot substitute for missing district-level publication vintages."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      cotton_production: "Lakh Bales / Million Bales (1 Bale = 170 kg lint)"
+      groundnut_production: "Lakh Metric Tonnes (LMT) / Million Tonnes"
+      horticulture_chillies: "Thousand Tonnes / Lakh Tonnes (separate Horticulture estimates)"
+
+    licence_terms:
+      licence_name: "PIB / Government of India Press Information Notice"
+      licence_url: "https://www.pib.gov.in/"
+      terms_url: "https://www.pib.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "PARTIALLY_VERIFIED"
+      attribution_requirements: "Attribute Press Information Bureau / Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "National aggregate press bulletins; not a structured multi-district dataset."
+      notes: "Used solely for publication timing verification and unit governance."
+
+    fields:
+      - source_field_name: "Cotton"
+        canonical_field_name: "NOT_APPLICABLE"
+        description: "National lint production in lakh bales (each weighing 170 kg)."
+        data_type: "numeric"
+        unit: "Lakh Bales (170 kg each)"
+        nullable: false
+        example_value: "280.06"
+        availability_notes: "All-India aggregate (2025-26 Final, PRID 2342093); not district-level."
+        transformation_notes: "National totals must never be used as Karnataka mandi supply."
+      - source_field_name: "Groundnut"
+        canonical_field_name: "NOT_APPLICABLE"
+        description: "National groundnut production in lakh tonnes."
+        data_type: "numeric"
+        unit: "Lakh Tonnes"
+        nullable: false
+        example_value: "131.71"
+        availability_notes: "All-India aggregate (2025-26 Final, PRID 2342093)."
+        transformation_notes: "National totals only."
+
+    limitations:
+      - "Reports All-India national aggregates, not Karnataka state/district APY tables."
+      - "Principal-crop Advance Estimates cover Cotton and Groundnut but exclude Dry Chillies (covered separately by Horticulture division)."
+      - "Unstructured HTML press releases rather than a programmatic API."
+
+    verified_at: "2026-12-08T23:04:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "upag_crop_apy"
+        - "karnataka_des_crop_apy"
+      compatibility_requirements: "Timeline & unit verification reference only; not a district forecasting source."
+      failure_behaviour: "Omit without affecting KCCPI forecasting pipelines."
+      notes: "Valuable governance proof of official cotton bale weight (170 kg lint) and seasonal estimate lag."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "OFFICIAL_PRESS_RELEASE_TIMESTAMP_CHECK"
+        reference_url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342093"
+        retrieved_at: "2026-12-08T23:03:00+05:30"
+        verified_claims: "HTTP 200 PIB releases PRID 2070834 (2024-11-05 15:34 IST), 2194726 (2025-11-26 16:35 IST), 2237560 (2026-03-10 16:19 IST), and 2342093 (2026-11-26 17:52 IST) confirming Advance/Final release cadence, July-June crop year, Cotton 170 kg lint bale convention, Groundnut LMT, and absence of Dry Chillies from principal-crop AE."
+        verification_method: "Bounded HTTP GET inspection via Python requests."
+        notes: "Also verified Horticulture Final Estimates 2024_25_Final_Estimates.xls redirect (HTTP 200) via agriwelfare.gov.in."
