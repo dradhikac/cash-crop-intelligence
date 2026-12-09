@@ -2242,3 +2242,605 @@ sources:
         verified_claims: "HTTP 200 PIB releases PRID 2070834 (2024-11-05 15:34 IST), 2194726 (2025-11-26 16:35 IST), 2237560 (2026-03-10 16:19 IST), and 2342093 (2026-11-26 17:52 IST) confirming Advance/Final release cadence, July-June crop year, Cotton 170 kg lint bale convention, Groundnut LMT, and absence of Dry Chillies from principal-crop AE."
         verification_method: "Bounded HTTP GET inspection via Python requests."
         notes: "Also verified Horticulture Final Estimates 2024_25_Final_Estimates.xls redirect (HTTP 200) via agriwelfare.gov.in."
+
+  # Sources audited during Step 32 (2026-12-09 IST):
+  - source_id: "pib_msp_announcements"
+    source_name: "Press Information Bureau (PIB) — Cabinet-Approved Minimum Support Price (MSP) Announcements"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "Press Information Bureau (PIB), Ministry of Information and Broadcasting & Cabinet Committee on Economic Affairs (CCEA) / Department of Agriculture & Farmers Welfare (DA&FW), Government of India"
+    official_url: "https://www.pib.gov.in/"
+
+    access_method:
+      type: "FILE_DOWNLOAD"
+      endpoint_url: "https://www.pib.gov.in/PressReleasePage.aspx"
+      response_format: "Static HTML press release pages (query parameter PRID, e.g. ?PRID=2260618&lang=1) containing approved MSP tables, cost of production, margin over cost, and Posted On IST timestamps."
+      access_notes: "Selected PRIMARY_APPROVED_MSP_SOURCE and PRIMARY_ANNOUNCEMENT_DATE_SOURCE for KCCPI optional MSP supporting features (Step 32). Individual PRID HTML pages are openly accessible via HTTP GET without login or API key; low-frequency announcements (~1 Kharif release and ~1 Rabi release per marketing season) make curated reproducible extraction from archived raw HTML pages practical without fragile web scraping."
+
+    authentication:
+      required: false
+      method: "No authentication, registration, or API key required for public PIB press releases."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Do not add any MSP API key to .env or settings.py."
+
+    pagination:
+      supported: false
+      method: "One press release HTML page per PRID announcement."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single announcement document per PRID."
+      notes: "Historical archives are browsable via /allRel.aspx and https://archive.pib.gov.in/archive2/erelease.aspx."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard public government press portal; bounded retrieval of ~1 release/season requires negligible request volume."
+
+    historical_availability:
+      earliest_available_date: "2020-06-01"
+      latest_available_date: "2026-05-13"
+      documented_coverage: "PIB archive links cover 1947-2001, 2002-2003, and 2004 onwards (archive.pib.gov.in + pib.gov.in)."
+      observed_coverage: "Verified HTTP 200 across all 7 consecutive Kharif Marketing Season (KMS) Cabinet MSP releases spanning KCCPI's full 5-year price window (2021-12-07..2026-12-06) plus preceding season: KMS 2020-21 (PRID=1628348, 2020-06-01 17:47 IST), KMS 2021-22 (PRID=1725612, 2021-06-09 15:45 IST), KMS 2022-23 (PRID=1832174, 2022-06-08 16:52 IST), KMS 2023-24 (PRID=1930443, 2023-06-07 14:59 IST), KMS 2024-25 (PRID=2026697, 2024-06-19 19:55 IST), KMS 2025-26 (PRID=2131983, 2025-05-28 15:10 IST), and KMS 2026-27 (PRID=2260618, 2026-05-13 15:25 IST)."
+      geographic_coverage: "All India (national CCEA-approved MSP policy)."
+      commodity_coverage: "Covers 14 mandated Kharif crops including Groundnut, Cotton (Medium Staple), and Cotton (Long Staple) in verified Kharif releases (plus 6 Rabi crops in separate Rabi releases). Dry Chillies is absent because chilli has no central MSP."
+      historical_access_method: "Direct HTTP GET by verified PRID on https://www.pib.gov.in/PressReleasePage.aspx?PRID=<id>&lang=1."
+      notes: "Note that omitting lang=1 or session cookies may redirect some PRIDs with &lang=2&reg=48; verified English text was retrieved directly for all 7 listed PRIDs."
+
+    update_latency:
+      publication_frequency: "Seasonal / Annual (typically May-June for Kharif crops; September-October for Rabi crops)"
+      documented_latency: "Published by PIB Delhi on the date of Cabinet/CCEA approval."
+      observed_latency: "Same-day publication timestamps verified on all 7 KMS releases ('Posted On: DD MMM YYYY H:MM PM by PIB Delhi')."
+      publication_timestamp_available: true
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "Exact minute-level IST publication timestamp ('Posted On: ... by PIB Delhi') is recorded directly in every inspected HTML release, enabling strict point-in-time availability enforcement (available_at <= forecast_as_of) once ingested."
+      notes: "Explicit marketing-season effective_from / effective_to calendar dates are NOT printed in PIB CCEA releases and remain UNVERIFIED from PIB alone; do not treat announcement date as effective_from."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      msp_value: "Rs. per quintal (INR/quintal)"
+      cost_of_production: "Rs. per quintal (INR/quintal)"
+
+    licence_terms:
+      licence_name: "PIB Copyright Policy & Terms and Conditions"
+      licence_url: "https://www.pib.gov.in/content/102_2_Copyright-Policy.aspx"
+      terms_url: "https://www.pib.gov.in/content/101_2_Terms-and-Conditions.aspx"
+      automated_access_permitted: "PARTIALLY_VERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "Material featured on pib.gov.in may be reproduced free of charge with no prior approval required, provided it is reproduced accurately, not in a derogatory or misleading context, and the source is prominently acknowledged (third-party material excluded)."
+      attribution_requirements: "Prominently acknowledge Press Information Bureau (PIB) / Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "Terms & Conditions state content should not be construed as a statement of law or used for legal purposes; third-party material excluded."
+      notes: "Copyright Policy and Terms & Conditions pages verified HTTP 200 on 2026-12-09."
+
+    fields:
+      - source_field_name: "Crops"
+        canonical_field_name: "source_commodity_name"
+        description: "Official crop and benchmark grade label in Cabinet MSP table (e.g., Groundnut, Cotton (Medium Staple), Cotton (Long Staple))."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Cotton (Medium Staple)"
+        availability_notes: "Verified across all 7 KMS releases 2020-21 to 2026-27."
+        transformation_notes: "Keep Cotton staple classes separate; map Groundnut to groundnut-in-shell only after verifying form compatibility."
+      - source_field_name: "MSP <YYYY-YY>"
+        canonical_field_name: "msp_inr_per_quintal"
+        description: "CCEA-approved Minimum Support Price for the specified Marketing Season."
+        data_type: "numeric"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7517"
+        availability_notes: "Units verified verbatim as 'Rs. per quintal' / '₹ per quintal'."
+        transformation_notes: "Preserve original approved integer/numeric value alongside marketing_season."
+      - source_field_name: "Posted On"
+        canonical_field_name: "published_at"
+        description: "Official PIB Delhi publication date and IST timestamp."
+        data_type: "datetime"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "2026-05-13T15:25:00+05:30"
+        availability_notes: "Verified verbatim (e.g. '13 MAY 2026 3:25PM by PIB Delhi')."
+        transformation_notes: "Parse as timezone-aware Asia/Kolkata timestamp for point-in-time availability."
+      - source_field_name: "Marketing Season"
+        canonical_field_name: "marketing_season"
+        description: "Target agricultural marketing season stated in headline/table (e.g., KMS 2026-27)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "KMS 2026-27"
+        availability_notes: "Always distinct from announcement_date (usually announced May-June prior to Kharif harvest)."
+        transformation_notes: "Never confuse marketing_season with announcement_date or invent effective_from/effective_to without official order verification."
+
+    limitations:
+      - "Unstructured HTML press releases rather than a single machine-readable JSON/CSV API; requires bounded HTML extraction and cross-check."
+      - "Cotton CCEA releases list only the two basic benchmark grades (Medium Staple 24.5-25.5 mm and Long Staple 29.5-30.5 mm), omitting the 13 additional Cotton staple sub-varieties (such as Jayadhar and DCH-32 grown in Karnataka) notified by the Office of the Textile Commissioner / CCI."
+      - "Explicit calendar effective_from and effective_to dates for each Kharif Marketing Season are not printed inside the CCEA press releases."
+      - "Historical corrigenda or post-release revisions, if any occur in other seasons, require checking PIB release search by season."
+
+    verified_at: "2026-12-09T09:19:15+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "cacp_price_policy_reports"
+      compatibility_requirements: "CACP /json.json (fixed_price) matches PIB approved MSP values for 2020-21..2026-27 Groundnut and Cotton, but CACP lacks announcement dates and cannot serve as a point-in-time announcement-date fallback."
+      failure_behaviour: "MSP is an optional supporting feature; if an announcement cannot be verified with available_at <= forecast_as_of, leave MSP features null without blocking core price/weather forecasting."
+      notes: "Never backfill missing announcement dates from CACP summary tables."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "OFFICIAL_PRESS_RELEASE_VERIFICATION"
+        reference_url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2260618&lang=1"
+        retrieved_at: "2026-12-09T09:13:30+05:30"
+        verified_claims: "HTTP 200 across 7 consecutive KMS Kharif MSP releases: PRID=1628348 (2020-06-01 17:47 IST, Groundnut 5275, Cotton Med 5515, Long 5825), PRID=1725612 (2021-06-09 15:45 IST, 5550/5726/6025), PRID=1832174 (2022-06-08 16:52 IST, 5850/6080/6380), PRID=1930443 (2023-06-07 14:59 IST, 6377/6620/7020), PRID=2026697 (2024-06-19 19:55 IST, 6783/7121/7521), PRID=2131983 (2025-05-28 15:10 IST, 7263/7710/8110), and PRID=2260618 (2026-05-13 15:25 IST, 7517/8267/8667) in Rs. per quintal."
+        verification_method: "Bounded HTTP GET requests via Python requests with strict TLS."
+        notes: "Earlier search-returned PRIDs 1725203, 1725611, 1832409, 1930777, 2125893, and 2245123 were directly tested and proved to be unrelated releases, demonstrating mandatory direct URL verification."
+      - evidence_type: "POLICY_PAGE_INSPECTION"
+        reference_url: "https://www.pib.gov.in/content/102_2_Copyright-Policy.aspx"
+        retrieved_at: "2026-12-09T09:17:33+05:30"
+        verified_claims: "HTTP 200 Copyright Policy and Terms & Conditions permitting free accurate reproduction with prominent source attribution."
+        verification_method: "Bounded HTTP GET inspection."
+        notes: "Old paths WebsitePolicy.aspx and Disclaimer.aspx returned HTTP 404."
+
+  - source_id: "cacp_price_policy_reports"
+    source_name: "CACP Crop and Year-wise MSP Table (json.json) & Price Policy Reports"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "Commission for Agricultural Costs and Prices (CACP), Department of Agriculture & Farmers Welfare, Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://cacp.da.gov.in/Home/MSP"
+
+    access_method:
+      type: "FILE_DOWNLOAD"
+      endpoint_url: "https://cacp.da.gov.in/json.json"
+      response_format: "Static JSON array (/json.json, 60,938 bytes) backing the HTML table on /Home/MSP, plus annual Price Policy Report PDFs on /Home/kharifreports and /Home/rabireports and cost methodology PDF /document/cost_concepts.pdf."
+      access_notes: "Selected STRUCTURED_HISTORICAL_MSP_SOURCE (for retrospective reconciliation and distinguishing reco_price vs fixed_price) and COMMODITY_DEFINITION_SOURCE. Note: legacy domains cacp.dacnet.nic.in and cacp.gov.in failed DNS resolution; active official portal is https://cacp.da.gov.in/. /json.json lacks announcement dates and cannot establish point-in-time availability alone."
+
+    authentication:
+      required: false
+      method: "No authentication or API key required for public CACP portal pages, /json.json, or PDF reports."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "No credential configuration needed."
+
+    pagination:
+      supported: false
+      method: "Single 60,938-byte static JSON file returns all 504 crop-year records (2010-11 to 2027-28)."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Complete dataset returned in single HTTP GET."
+      notes: "Also includes client-side Table2Excel / fnExcelReport HTML table export on /Home/MSP."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Static file hosting; one bounded fetch per update cycle suffices."
+
+    historical_availability:
+      earliest_available_date: "2010-07-01"
+      latest_available_date: "2027-06-30"
+      documented_coverage: "HTML header spans crop years 2010-11 through 2027-28 ('Updated on 30.09.2026'); Kharif Price Policy Reports span 2004-05..2026-27 (plus archived reports back to 1982-83)."
+      observed_coverage: "Inspected complete 504-row /json.json (18 years 2010..2027 x 28 commodities across Kharif Crops, Rabi Crops, Commercial Crops). Groundnut, Medium Staple Cotton, and Long Staple Cotton are populated continuously from 2010 through 2026 (2027 is '-' because Kharif 2027-28 is not yet decided). Zero chilli rows exist."
+      geographic_coverage: "All India (national CACP recommended and GoI fixed MSP)."
+      commodity_coverage: "28 entries covering 22 mandated MSP crops + Sugarcane FRP + Soyabean Black (including Groundnut, Medium Staple Cotton, Long Staple Cotton; excluding Dry Chilli)."
+      historical_access_method: "Direct HTTP GET of https://cacp.da.gov.in/json.json and PDF links on /Home/kharifreports."
+      notes: "In /json.json, financialyear=2024 denotes crop/marketing season 2024-25; 46 rows across 2010-2018 show reco_price != fixed_price (e.g. Groundnut 2016: reco 4120 vs fixed 4220; 2017: reco 4250 vs fixed 4450), proving CACP recommendations and GoI fixed MSP must remain separate."
+
+    update_latency:
+      publication_frequency: "Seasonal / Periodic table updates"
+      documented_latency: "Header states '(₹/qtl) Updated on 30.09.2026' (matching Rabi 2027-28 approval date)."
+      observed_latency: "Server Last-Modified on /json.json returned Wed, 09 Dec 2026 03:44:43 GMT (dynamic/current server timestamp, NOT historical announcement date)."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "NO per-record announcement_date, published_at, or effective date exists in /json.json; therefore /json.json alone is NOT point-in-time-safe for forecasting and requires PIB announcement dates."
+      notes: "Kharif Price Policy Reports are submitted before Cabinet approval and published as PDFs (e.g. 2026-27 PDF 56.5 MB)."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      reco_price: "INR/quintal (page header: '(₹/qtl)')"
+      fixed_price: "INR/quintal (page header: '(₹/qtl)')"
+
+    licence_terms:
+      licence_name: "CACP Website Policies (Copyright Policy & Terms and Conditions)"
+      licence_url: "https://cacp.da.gov.in/Home/Privacy"
+      terms_url: "https://cacp.da.gov.in/Home/TermsandConditions"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "PARTIALLY_VERIFIED"
+      redistribution_permitted: "Website Policies state material may be reproduced free of charge 'after taking proper permission by sending a mail to us', reproduced accurately, not in derogatory/misleading context, and with prominent source acknowledgement (third-party material excluded)."
+      attribution_requirements: "Prominently acknowledge Commission for Agricultural Costs and Prices (CACP), DA&FW, Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "Copyright Policy explicitly notes prior email permission for reproduction; Terms & Conditions advise users to verify information with relevant Government departments and disclaim legal use."
+      notes: "Keep raw CACP JSON/PDF files strictly local under data/raw/msp/ and never commit to Git."
+
+    fields:
+      - source_field_name: "seasonname"
+        canonical_field_name: "crop_season"
+        description: "Agricultural season group ('Kharif Crops', 'Rabi Crops', 'Commercial Crops')."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Kharif Crops"
+        availability_notes: "Present in all 504 rows of /json.json."
+        transformation_notes: "Distinguish Kharif Crops from Rabi and Commercial Crops."
+      - source_field_name: "commodityname"
+        canonical_field_name: "source_commodity_name"
+        description: "Commodity and benchmark grade name (e.g., 'Groundnut', 'Medium Staple Cotton', 'Long Staple Cotton')."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Medium Staple Cotton"
+        availability_notes: "Footnotes n & o on /Home/MSP define Medium Staple (24.5-25.5 mm, mic 4.3-5.1) and Long Staple (29.5-30.5 mm, mic 3.5-4.3)."
+        transformation_notes: "Keep Medium Staple and Long Staple separate; never average."
+      - source_field_name: "financialyear"
+        canonical_field_name: "marketing_season"
+        description: "Integer start year of the crop/marketing season (e.g. 2024 denotes 2024-25)."
+        data_type: "integer"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "2024"
+        availability_notes: "Rendered as '2024-25' in /Home/MSP HTML header."
+        transformation_notes: "Format canonically as 'YYYY-(YY+1)'; never map directly to Jan 1 or Apr 1 as an availability date."
+      - source_field_name: "reco_price"
+        canonical_field_name: "UNVERIFIED"
+        description: "CACP-recommended MSP/FRP (string numeric or '-' when unavailable)."
+        data_type: "string"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7121"
+        availability_notes: "45 rows contain '-'; 46 rows (2010-2018) differ from fixed_price."
+        transformation_notes: "Never treat reco_price as Government-approved MSP; map '-' to null."
+      - source_field_name: "fixed_price"
+        canonical_field_name: "msp_inr_per_quintal"
+        description: "Government-approved MSP/FRP (string numeric or '-' when unavailable)."
+        data_type: "string"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7121"
+        availability_notes: "42 rows contain '-' (including all 28 rows for 2027, 11 years of Soyabean Black, and 2026 Copra)."
+        transformation_notes: "Map '-' to null; reconcile against PIB announcements and require PIB available_at for forecasting."
+
+    limitations:
+      - "Contains NO announcement_date, published_at, or effective_from/effective_to dates; unusable alone for point-in-time forecasting."
+      - "Only covers 2 basic Cotton staple categories (Medium and Long Staple) rather than all 15 Textile Commissioner staple varieties."
+      - "Contains 42 '-' placeholder strings (not null) in fixed_price and encodes season as integer start year ('financialyear')."
+      - "Copyright Policy specifies email permission before reproduction; Price Policy PDFs are large (17-65 MB) and unstructured."
+      - "Legacy domains cacp.dacnet.nic.in and cacp.gov.in failed DNS resolution during verification."
+
+    verified_at: "2026-12-09T09:16:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+      compatibility_requirements: "Use pib_msp_announcements for authoritative approval status and verified IST announcement dates; never overwrite PIB announcement timestamps with CACP table metadata."
+      failure_behaviour: "Proceed using verified PIB announcements if cacp.da.gov.in is temporarily unavailable."
+      notes: "Complementary structured reconciliation and methodology reference."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "STRUCTURED_JSON_AND_HTML_INSPECTION"
+        reference_url: "https://cacp.da.gov.in/json.json"
+        retrieved_at: "2026-12-09T09:15:45+05:30"
+        verified_claims: "HTTP 200 JSON (60,938 bytes, 504 rows, 28 commodities, 18 seasons 2010..2027, 0 duplicate keys) backing /Home/MSP; confirmed exact parity of fixed_price with PIB 2020-21..2026-27 for Groundnut/Cotton, 46 historical rows where reco_price != fixed_price (e.g. Groundnut 2016/2017 bonus), '-' missing sentinel, 0 chilli rows, and footnotes n/o Cotton staple specifications."
+        verification_method: "Bounded HTTP GET of /Home/MSP HTML and /json.json into temporary scratch file with Python schema/quality inspection."
+        notes: "cacp.dacnet.nic.in and cacp.gov.in both failed DNS resolution; HEAD checks also verified cost_concepts.pdf (150,060 B), Kharif 2025-26 PDF (17.2 MB), Kharif 2026-27 PDF (56.5 MB), and Rabi 2027-28 PDF (64.7 MB)."
+
+  - source_id: "dafw_historical_msp"
+    source_name: "DA&FW MSP Unit, PM-AASHA (PSS/PDPS/MIS) Policy Portal & Legacy DES"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "Department of Agriculture & Farmers Welfare (DA&FW), Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://agriwelfare.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://agriwelfare.gov.in/"
+      response_format: "React SPA with embedded policy texts (MSP Section, PM-AASHA PSS/PDPS/PSF/MIS) and signed cloud-storage PDF downloads (e.g. Revised_PM_AASHA_Guidelines_2024_Eng.pdf); legacy desagri.gov.in timed out."
+      access_notes: "Provides authoritative policy definitions (22 mandated MSP crops, Price Support Scheme for pulses/oilseeds/copra, Market Intervention Scheme for non-MSP perishable horticultural crops including chillies, and Groundnut Pod vs Kernel conversion reference) rather than a structured multi-year MSP API or downloadable CSV table."
+
+    authentication:
+      required: false
+      method: "No login required on public agriwelfare.gov.in pages and PDF links."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "GCS PDF redirects carry short-lived 900s signed URLs (X-Goog-Expires=900) and must be accessed via permanent agriwelfare.gov.in paths."
+
+    pagination:
+      supported: false
+      method: "SPA policy pages and paginated document listings."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "NOT_APPLICABLE"
+      notes: "Direct probe of /v1/documents/ returned 404 HTML."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Public portal; no documented API rate limits."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "Documents MSP policy for 22 mandated crops (14 Kharif, 6 Rabi, 2 Commercial), PM-AASHA guidelines (revised 2024, PDF Publish Date 26-09-2025), and links to cacp.da.gov.in, upag.gov.in, and desagri.gov.in."
+      observed_coverage: "Inspected live React bundle /assets/index-7Z0CMkPG.js (888,654 B) and HEAD-verified Revised_PM_AASHA_Guidelines_2024_Eng.pdf (8,697,211 B, Last-Modified 2026-10-26); https://desagri.gov.in/ timed out (ConnectTimeout at 10s); https://data.upag.gov.in/api/v1/openapi.json confirmed zero MSP endpoints on UPAg Open API."
+      geographic_coverage: "All India."
+      commodity_coverage: "Confirms exact 22 MSP crops (including Groundnut and Cotton) and classifies Red Chillies (Dried) under Spices / non-MSP horticultural crops eligible only for state-requested MIS."
+      historical_access_method: "UNVERIFIED (no standalone structured historical MSP dataset download located on agriwelfare.gov.in; defers to CACP and PIB)."
+      notes: "Used as authoritative policy/scheme definition source, not primary historical MSP data acquisition."
+
+    update_latency:
+      publication_frequency: "Policy/guideline updates and periodic publications"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Policy guideline documents carry display Publish Date strings without structured announcement API timestamps."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      msp_policy_unit: "UNVERIFIED (defers to CCEA/CACP announcements in INR/quintal)"
+
+    licence_terms:
+      licence_name: "DA&FW Website Policies (UNVERIFIED — SPA legal text not separately extracted)"
+      licence_url: "https://agriwelfare.gov.in/"
+      terms_url: "https://agriwelfare.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Attribute Department of Agriculture & Farmers Welfare (DA&FW), Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "Legacy desagri.gov.in unreachable; signed GCS PDF URLs expire after 900 seconds."
+      notes: "Used strictly for official policy definitions."
+
+    fields: "UNVERIFIED"
+
+    limitations:
+      - "No downloadable structured historical MSP CSV/JSON/API found on agriwelfare.gov.in or upag.gov.in OpenAPI."
+      - "Legacy DES portal https://desagri.gov.in/ timed out (ConnectTimeout) during inspection."
+      - "Document PDFs redirect to 900-second expiring Google Cloud Storage signed URLs."
+
+    verified_at: "2026-12-09T09:19:30+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+        - "cacp_price_policy_reports"
+      compatibility_requirements: "Use PIB for official announcements/dates and CACP for structured historical tables."
+      failure_behaviour: "Proceed with PIB, CACP, and CCI policy documentation without blocking."
+      notes: "Policy governance reference only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_JS_AND_PDF_HEAD_INSPECTION"
+        reference_url: "https://agriwelfare.gov.in/"
+        retrieved_at: "2026-12-09T09:19:00+05:30"
+        verified_claims: "HTTP 200 React portal + bundle /assets/index-7Z0CMkPG.js confirming MSP Unit mandate (22 crops: 14 Kharif, 6 Rabi, 2 Commercial), PM-AASHA PSS/PSF/PDPS/MIS definitions (confirming MIS applies to perishable/non-MSP horticultural crops on state request with 50%/25% loss sharing), Groundnut (Pod) vs Groundnut (Kernel) distinction, and Red Chillies (Dried) under Spices; HEAD 200 on Revised_PM_AASHA_Guidelines_2024_Eng.pdf (8.70 MB)."
+        verification_method: "Bounded HTTP GET/HEAD inspection via Python requests."
+        notes: "Also verified https://desagri.gov.in/ ConnectTimeout (10s) and zero MSP endpoints in https://data.upag.gov.in/api/v1/openapi.json."
+
+  - source_id: "cci_cotton_msp_schedules"
+    source_name: "Cotton Corporation of India (CCI) — Cotton MSP Prices, Variety-Staple Schedules & MSP Operations"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "The Cotton Corporation of India Ltd. (CCI), Ministry of Textiles, Government of India"
+    official_url: "https://cotcorp.org.in/hi/msp-prices"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://cotcorp.org.in/hi/msp-prices"
+      response_format: "HTML variety-wise FAQ Cotton MSP table (2023-24..2025-26), state-wise MSP procurement table (/hi/minimum-support-price-operation), and PDF MSP Orders (e.g. msp-order-2026-27-english.pdf)."
+      access_notes: "Essential COMMODITY_DEFINITION_SOURCE for Cotton grade/staple mapping. Reveals that Office of the Textile Commissioner notifies 15 specific Cotton variety/staple-class MSPs (across Short <=20mm, Medium 20.5-24.5mm, Medium Long 25.0-27.0mm, Long 27.5-32.0mm, and Extra Long Staple >=32.5mm) anchored to the two CCEA basic varieties (J-34 24.5-25.5mm Medium Staple and Bunny/Brahma 29.5-30.5mm Long Staple), specifically covering Karnataka-relevant varieties such as Jayadhar, PCO-2, Bunny/Brahma, and DCH-32."
+
+    authentication:
+      required: false
+      method: "No authentication or API key required for public CCI MSP pages and order PDFs."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Unauthenticated /msp-prices redirects to /hi unless accessed directly under /hi/msp-prices or session cookie; PDF order msp-order-2026-27-english.pdf is directly accessible without cookies."
+
+    pagination:
+      supported: false
+      method: "Single HTML table on /hi/msp-prices and single annual PDF order per crop year."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single page/PDF."
+      notes: "No REST API."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard public PSU website."
+
+    historical_availability:
+      earliest_available_date: "2023-07-01"
+      latest_available_date: "2026-10-05"
+      documented_coverage: "HTML table on /hi/msp-prices displays 2023-24, 2024-25, and 2025-26; msp-order-2026-27-english.pdf covers 2026-27 (Last-Modified 2026-10-05); state-wise MSP procurement table on /hi/minimum-support-price-operation covers 2014-15..2025-26* (showing Karnataka procurement of 0.39..34.27 lakh quintals across active seasons)."
+      observed_coverage: "Verified 15 variety rows for 2023-24..2025-26 on /hi/msp-prices citing Textile Commissioner Order No. 1/20/2025-26/MSP/Cotton/26-80 dated 17 July 2025, plus HEAD 200 on msp-order-2026-27-english.pdf (310,895 B). Earlier years (2020-21..2022-23) 15-variety sub-schedules remain UNVERIFIED on CCI."
+      geographic_coverage: "All India cotton-growing states (including Karnataka procurement centres and Karnataka varieties Jayadhar, PCO-2, DCH-32)."
+      commodity_coverage: "Seed Cotton (Kapas / Unginned) across 5 staple groups (15 variety classes); explicitly distinguishes raw seed cotton (kapas) from separated lint (170 kg FP bales)."
+      historical_access_method: "HTML inspection of /hi/msp-prices and direct PDF download of /storage/files/msp-order-2026-27-english.pdf."
+      notes: "Crucially proves Textile Commissioner order for 2025-26 was dated 17 July 2025 (~7 weeks after the 28 May 2025 CCEA headline announcement), establishing distinct availability timing for non-benchmark Cotton varieties."
+
+    update_latency:
+      publication_frequency: "Annual (each cotton season, following CCEA headline MSP announcement)"
+      documented_latency: "Textile Commissioner order issued post-CCEA approval (e.g. 17 July 2025 for 2025-26; 2026-27 PDF Last-Modified 05 Oct 2026)."
+      observed_latency: "Observed ~50 days gap in 2025-26 between CCEA release (2025-05-28) and Textile Commissioner Order (2025-07-17)."
+      publication_timestamp_available: "PARTIALLY_VERIFIED"
+      revision_history_available: false
+      availability_timestamp_basis: "Order date cited on /hi/msp-prices ('17 July 2025') and PDF Last-Modified headers; historical 2021-2023 variety-order publication dates remain UNVERIFIED."
+      notes: "Do not apply Textile Commissioner variety-level MSPs prior to their verified order/publication date."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      msp_kapas: "INR/quintal (FAQ seed cotton / kapas)"
+      procurement_quantity: "Lakh quintals (on /hi/minimum-support-price-operation)"
+
+    licence_terms:
+      licence_name: "CCI Website Copyright & Terms (UNVERIFIED — exact legal page text not extracted)"
+      licence_url: "https://cotcorp.org.in/"
+      terms_url: "https://cotcorp.org.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Attribute The Cotton Corporation of India Ltd. / Office of the Textile Commissioner, Ministry of Textiles, Government of India."
+      restrictions: "© 2026 The Cotton Corporation of India Ltd. All rights reserved."
+      notes: "Use strictly for reference mapping and optional local PDF archival; never commit downloaded PDFs."
+
+    fields:
+      - source_field_name: "Variety"
+        canonical_field_name: "source_grade"
+        description: "Cotton variety/class label in Textile Commissioner schedule (e.g., Jayadhar, J-34(Raj), Bunny/Brahma, DCH-32)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Jayadhar"
+        availability_notes: "15 classes across 5 staple groups."
+        transformation_notes: "Never map ginned/lint AGMARKNET varieties or generic 'Other'/'Local' cotton to kapas MSP."
+      - source_field_name: "Staple Length (mm)"
+        canonical_field_name: "UNVERIFIED"
+        description: "2.5% span staple length range in mm (e.g., 21.5-22.5 for Jayadhar; 24.5-25.5 for J-34; 29.5-30.5 for Bunny/Brahma; 34.0-36.0 for DCH-32)."
+        data_type: "string"
+        unit: "mm"
+        nullable: false
+        example_value: "24.5-25.5"
+        availability_notes: "Matches CACP footnotes n and o for the two CCEA anchor classes."
+        transformation_notes: "Use for rigorous staple-class compatibility checks against AGMARKNET varieties."
+      - source_field_name: "MSP (2023-24 / 2024-25 / 2025-26)"
+        canonical_field_name: "msp_inr_per_quintal"
+        description: "FAQ seed cotton MSP in INR/quintal per variety class."
+        data_type: "numeric"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7460"
+        availability_notes: "Jayadhar MSP was 6370 (2023-24), 6871 (2024-25), 7460 (2025-26), distinct from J-34 benchmark 6620/7121/7710."
+        transformation_notes: "Proves Karnataka varieties like Jayadhar and DCH-32 carry different MSPs from the two headline CCEA rates."
+
+    limitations:
+      - "HTML table on /hi/msp-prices currently covers 2023-24..2025-26 only (omitting 2020-21..2022-23 and requiring msp-order-2026-27-english.pdf for 2026-27)."
+      - "2026-27 PDF contents were verified via HTTP 200 HEAD only (not parsed into text/tables during Step 32)."
+      - "Web routes redirect to /hi without browser language session; no REST API or CSV export exists."
+
+    verified_at: "2026-12-09T09:19:45+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+      compatibility_requirements: "PIB provides only the two basic benchmark rates (24.5-25.5 mm and 29.5-30.5 mm); do NOT assign those two rates to other staple varieties (e.g. Jayadhar or DCH-32) without verified compatibility."
+      failure_behaviour: "If variety-to-staple mapping is unverified or incompatible, retain msp_value = null (GRADE_MAPPING_UNVERIFIED)."
+      notes: "Critical safeguard against invalid Cotton variety-MSP joins."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "COTTON_MSP_SCHEDULE_AND_ORDER_INSPECTION"
+        reference_url: "https://cotcorp.org.in/hi/msp-prices"
+        retrieved_at: "2026-12-09T09:18:10+05:30"
+        verified_claims: "HTTP 200 confirming 15-variety FAQ Cotton MSP schedule across 5 staple categories for 2023-24..2025-26 citing Textile Commissioner Order No. 1/20/2025-26/MSP/Cotton/26-80 dated 17 July 2025; verified Karnataka-relevant rates (Jayadhar 6370/6871/7460, PCO-2 6470/6971/7560, J-34 benchmark 6620/7121/7710, Bunny/Brahma benchmark 7020/7521/8110, DCH-32 7420/7921/8510); HEAD 200 verified msp-order-2026-27-english.pdf (310,895 B, Last-Modified 2026-10-05)."
+        verification_method: "Bounded HTTP GET/HEAD requests via Python requests."
+        notes: "Also verified Karnataka CCI procurement totals on /hi/minimum-support-price-operation and kapas vs lint definition on /hi/faq."
+
+  - source_id: "data_gov_in_msp"
+    source_name: "Open Government Data Platform India (data.gov.in) — Candidate MSP Dataset Search"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "National Informatics Centre (NIC), Ministry of Electronics and Information Technology (MeitY), Government of India (platform); respective Ministries (publishers)"
+    official_url: "https://www.data.gov.in/"
+
+    access_method:
+      type: "UNVERIFIED"
+      endpoint_url: "UNVERIFIED"
+      response_format: "UNVERIFIED"
+      access_notes: "Rejected for KCCPI MSP acquisition (Step 32). SSR search HTML (/search?title=Minimum+Support+Price) rendered 'No Result Found...' without JS execution, and 4 bounded JSON probes against /backend/dmspublic/v1/resources and /catalogs did not isolate a dedicated official multi-year MSP API or resource. Not selected."
+
+    authentication:
+      required: true
+      method: "api-key query parameter on api.data.gov.in Resource APIs (per Step 27 audit); no MSP resource endpoint established."
+      credential_env_var: "KCCPI_DATA_GOV_IN_API_KEY"
+      registration_required: true
+      notes: "Do NOT obtain or configure KCCPI_DATA_GOV_IN_API_KEY for MSP; selected MSP sources (PIB + CACP + CCI) require zero authentication."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "UNVERIFIED"
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "No dedicated MSP API resource identified."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No MSP API resource identified."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "No dedicated official multi-year MSP dataset resource was verified on data.gov.in during bounded Step 32 catalog/resource inspection."
+      geographic_coverage: "UNVERIFIED"
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "UNVERIFIED"
+      notes: "Unverified."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Unverified."
+
+    timezone: "Asia/Kolkata"
+
+    units: "UNVERIFIED"
+
+    licence_terms:
+      licence_name: "Government Open Data License - India (GODL)"
+      licence_url: "https://www.data.gov.in/Godl"
+      terms_url: "https://www.data.gov.in/terms-of-use"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Acknowledge source per data.gov.in Terms of Use and GODL."
+      restrictions: "Do not apply data.gov.in GODL to PIB, CACP, DA&FW, or CCI publications."
+      notes: "Portal terms verified in Step 27."
+
+    fields: "UNVERIFIED"
+
+    limitations:
+      - "No official structured multi-year MSP dataset or API resource was identified on data.gov.in during bounded verification."
+      - "SSR search page requires client-side JS execution (unavailable on host due to Node v20.18.0 < 20.19.0 for chrome-devtools-mcp)."
+      - "Even if ad-hoc Parliamentary answer CSVs appear on OGD, they are downstream snippets without announcement timestamps or authoritative policy lifecycle tracking."
+
+    verified_at: "2026-12-09T09:19:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+        - "cacp_price_policy_reports"
+      compatibility_requirements: "Use pib_msp_announcements + cacp_price_policy_reports + cci_cotton_msp_schedules instead."
+      failure_behaviour: "Exclude data.gov.in for MSP acquisition; rely on verified primary government sources."
+      notes: "Do not invent data.gov.in MSP resource UUIDs."
+
+    verification_status: "UNVERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_SEARCH_AND_BACKEND_PROBE"
+        reference_url: "https://www.data.gov.in/search?title=Minimum+Support+Price"
+        retrieved_at: "2026-12-09T09:19:00+05:30"
+        verified_claims: "SSR HTML returned 'No Result Found...'; 4 bounded requests to /backend/dmspublic/v1/resources and /catalogs returned generic/unrelated rows rather than a dedicated MSP dataset."
+        verification_method: "Bounded HTTP GET probes with browser User-Agent."
+        notes: "Consistent with search_web finding that no dedicated data.gov.in/resource MSP dataset was indexed."
