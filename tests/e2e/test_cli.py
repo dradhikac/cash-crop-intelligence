@@ -95,6 +95,9 @@ def test_cli_short_help_option_succeeds() -> None:
     assert "Available commands" in result.stdout
 
 
+PLACEHOLDER_COMMANDS = tuple(cmd for cmd in REQUIRED_COMMANDS if cmd != "source-audit")
+
+
 @pytest.mark.parametrize("command", REQUIRED_COMMANDS)
 def test_cli_subcommand_help_succeeds(
     command: str,
@@ -106,7 +109,7 @@ def test_cli_subcommand_help_succeeds(
     assert not result.stderr.strip()
 
 
-@pytest.mark.parametrize("command", REQUIRED_COMMANDS)
+@pytest.mark.parametrize("command", PLACEHOLDER_COMMANDS)
 def test_cli_placeholder_commands_fail_clearly(
     command: str,
 ) -> None:
@@ -117,6 +120,66 @@ def test_cli_placeholder_commands_fail_clearly(
     assert f"Error: command '{command}' is not implemented yet." in result.stderr
 
     assert not result.stdout.strip()
+
+
+def test_cli_source_audit_requires_input_and_output() -> None:
+    result = run_cli("source-audit")
+
+    assert result.returncode == 2
+    assert "--input" in result.stderr or "required" in result.stderr.lower()
+
+
+def test_cli_source_audit_executes_successfully(tmp_path: Path) -> None:
+    input_csv = tmp_path / "sample.csv"
+    input_csv.write_text(
+        "\n".join(
+            [
+                ",,,,,,Daily Price Report-06-01-2025 to 19-01-2025 for Karnataka,,,,,",
+                (
+                    "State/UT,District,Market,Commodity Group,Commodity,Variety,Grade,"
+                    "Min Price,Max Price,Modal Price,Price Unit,Price Date"
+                ),
+                'Karnataka,Dist A,Mkt A,Fibre Crops,Cotton,Var A,FAQ,"7,000.00","7,200.00","7,100.00",Rs./Quintal,06-01-2025',
+                'Karnataka,Dist A,Mkt A,Fibre Crops,Cotton,Var A,FAQ,"7,100.00","7,300.00","7,200.00",Rs./Quintal,13-01-2025',
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    output_csv = tmp_path / "coverage_audit.csv"
+
+    result = run_cli(
+        "source-audit",
+        "--input",
+        str(input_csv),
+        "--output",
+        str(output_csv),
+        "--window-start",
+        "2025-01-06",
+        "--window-end",
+        "2025-01-19",
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "Audit mode: FIXED_WINDOW" in result.stdout
+    assert output_csv.exists()
+
+
+def test_cli_source_audit_failure_returns_nonzero_exit(tmp_path: Path) -> None:
+    missing_input = tmp_path / "missing.csv"
+    output_csv = tmp_path / "coverage_audit.csv"
+
+    result = run_cli(
+        "source-audit",
+        "--input",
+        str(missing_input),
+        "--output",
+        str(output_csv),
+    )
+
+    assert result.returncode == 1
+    assert "Error:" in result.stderr
+    assert not output_csv.exists()
 
 
 def test_cli_unknown_command_returns_usage_error() -> None:
