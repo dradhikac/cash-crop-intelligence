@@ -637,3 +637,2210 @@ sources:
         verified_claims: "HTTP 200 stream slice confirmed Last-Modified Wed, 18 Oct 2023 09:26:26 GMT, XSD schema with 10 fields (State, District, Market, Commodity, Variety, Grade, Arrival_Date, Min_x0020_Price, Max_x0020_Price, Modal_x0020_Price) dated 18/10/2023; HEAD on Gazette_Notification_OGDL.pdf returned HTTP 200 (application/pdf, 1,179,227 bytes)."
         verification_method: "Bounded streaming HTTP GET (first 4 KB) and HEAD check via Python requests."
         notes: "Proves static XML snapshot is stale and excludes arrival quantity and unit metadata."
+
+  - source_id: "enam_market_prices"
+    source_name: "e-NAM Trade Details and Live Price Dashboards"
+    source_type: "OTHER"
+    owner: "Small Farmers' Agribusiness Consortium (SFAC) under Department of Agriculture, Cooperation & Farmers' Welfare, Ministry of Agriculture and Farmers' Welfare, Government of India"
+    official_url: "https://enam.gov.in/dashboard/trade-data"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://enam.gov.in/dashboard/trade-data"
+      response_format: "Interactive HTML web table rendered in browser via internal client JS calls; no CSV, Excel, or PDF export controls observed on /dashboard/trade-data or /dashboard/live_price."
+      access_notes: "Role: CROSS_CHECK_ONLY (INTERACTIVE_PORTAL_ONLY / NO_DOCUMENTED_MACHINE_ACCESS_FOUND). Public dashboards (/dashboard/trade-data and /dashboard/live_price) provide interactive HTML tables for price and traded quantity (source_type OTHER covers combined platform trading volume and min/modal/max prices). Related MIS portal (/NAMREPORT/faces/infrastructure/SLogin.jsf) is login-gated; /dashboard/agmarknet mirrors AGMARKNET rather than independent e-NAM transactions; www.enam.gov.in/NAMV2/screen-board/index.html failed TLS certificate verification."
+
+    authentication:
+      required: false
+      method: "No login required on public /dashboard/trade-data and /dashboard/live_price pages; login-gated MIS reports at /NAMREPORT/faces/infrastructure/SLogin.jsf."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "No official self-serve public API or API-key registration documentation was found on enam.gov.in."
+
+    pagination:
+      supported: true
+      method: "UI Page selector dropdown (min_max_no_of_list) on /dashboard/trade-data; commented out on /dashboard/live_price"
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "Internal client pagination logic observed in page JS; no public API pagination contract exists."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No rate-limit policy or automated API SLA is published on enam.gov.in."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "UNVERIFIED"
+      geographic_coverage: "UNVERIFIED"
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "Interactive From date / To date controls observed in /dashboard/trade-data HTML (dropdown values loaded client-side; browser DevTools automation unavailable on host to verify live Karnataka/commodity options or historical depth)."
+      notes: "Secondary source only; /dashboard/trade-data HTML defaults global_current_date=07-12-2026 and includes a hidden previous_date=2021-01-29 input, but live query retention was not tested."
+
+    update_latency:
+      publication_frequency: "Daily"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "/dashboard/live_price displays a client-formatted created_at string ('Trading detail on: dd-mm-yyyy , HH:MM:SS'), while /dashboard/trade-data shows a Date column without documented revision logs."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      price_units: "Table header states 'Price in Rs.'; explicit weight unit (e.g., per quintal) is placed in the separate 'Unit' column and remains UNVERIFIED for live Karnataka rows."
+      traded_quantity_units: "Separate 'Unit' column accompanies 'Commodity Traded'; actual unit strings remain UNVERIFIED."
+
+    licence_terms:
+      licence_name: "Copyright 2023 National Agriculture Market Project (no separate Open Data Licence or standalone Terms of Use URL published on enam.gov.in)"
+      licence_url: "UNVERIFIED"
+      terms_url: "https://enam.gov.in/Privacy-Policy"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Footer states 'Copyright 2023 National Agriculture Market Project. All rights reserved'."
+      restrictions: "Privacy Policy states contents are for general reference without legal sanctity and NIC/GoI accept no responsibility for accuracy; /NAMREPORT requires stakeholder authentication; no public API or bulk export permission is documented."
+      notes: "Do not apply data.gov.in GODL to e-NAM data without separate official evidence."
+
+    fields:
+      - source_field_name: "State"
+        canonical_field_name: "state_id"
+        description: "State name in Trade Details HTML table."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible table header on /dashboard/trade-data; Karnataka dropdown presence requires browser JS execution."
+        transformation_notes: "Secondary cross-check only."
+      - source_field_name: "APMC's"
+        canonical_field_name: "market_id"
+        description: "Participating APMC mandi name."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible table header on /dashboard/trade-data and /dashboard/live_price."
+        transformation_notes: "Match cautiously against AGMARKNET market names; do not assume identical spelling."
+      - source_field_name: "Commodity"
+        canonical_field_name: "commodity_id"
+        description: "Commodity name (note District, Variety, and Grade columns are absent on /dashboard/trade-data)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible table header; lacks Variety and Grade granularity present in AGMARKNET Price CSVs."
+        transformation_notes: "Verify semantic match before price cross-check."
+      - source_field_name: "Min Price"
+        canonical_field_name: "UNVERIFIED"
+        description: "Minimum price under 'Price in Rs.' header group."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column; zero values filtered out in client script on /dashboard/live_price."
+        transformation_notes: "Verify price unit column before comparing."
+      - source_field_name: "Modal Price"
+        canonical_field_name: "modal_price"
+        description: "Modal price reported on e-NAM under 'Price in Rs.' header group."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column on /dashboard/trade-data and /dashboard/live_price."
+        transformation_notes: "Verify whether platform auction modal price differs in definition/scope from AGMARKNET mandi modal price before comparison."
+      - source_field_name: "Max Price"
+        canonical_field_name: "UNVERIFIED"
+        description: "Maximum price under 'Price in Rs.' header group."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column."
+        transformation_notes: "Verify unit before comparison."
+      - source_field_name: "Commodity Traded"
+        canonical_field_name: "UNVERIFIED"
+        description: "Platform traded quantity (Commodity Arrivals header is commented out in /dashboard/trade-data HTML)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible on /dashboard/trade-data; distinct from total mandi arrivals."
+        transformation_notes: "Never merge Commodity Traded with AGMARKNET Arrival Quantity without compatibility proof."
+      - source_field_name: "Unit"
+        canonical_field_name: "UNVERIFIED"
+        description: "Measurement unit column for price/quantity."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible on /dashboard/trade-data."
+        transformation_notes: "Convert units only when explicit and verified."
+      - source_field_name: "Date"
+        canonical_field_name: "observation_date"
+        description: "Trading date column on /dashboard/trade-data."
+        data_type: "date"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Trading date is not pipeline availability or publication timestamp."
+        transformation_notes: "Align in Asia/Kolkata calendar for cross-checking only."
+
+    limitations:
+      - "No documented public REST API or CSV/Excel download facility exists on /dashboard/trade-data or /dashboard/live_price (INTERACTIVE_PORTAL_ONLY)."
+      - "District, Variety, Grade, and Commodity Arrivals columns are absent from /dashboard/trade-data (Commodity Arrivals is commented out in HTML)."
+      - "Live Karnataka market participation, Cotton/Groundnut/Dry Chillies labels, exact units, and historical depth could not be populated because browser DevTools automation is unavailable (host Node v20.18.0 < 20.19.0) and internal browser AJAX calls were not treated as an approved API."
+      - "e-NAM also hosts /dashboard/agmarknet, indicating cross-publication with AGMARKNET; statistical independence from AGMARKNET cannot be assumed."
+      - "Retained strictly as CROSS_CHECK_ONLY; never overwrite AGMARKNET primary prices or average sources together."
+
+    verified_at: "2026-12-07T21:36:00+05:30"
+
+    fallback:
+      alternative_source_ids: "UNVERIFIED"
+      compatibility_requirements: "e-NAM is NOT an approved fallback or replacement for agmarknet_mandi_prices; cross-check only after matching market, commodity, date, price definition, and verified unit."
+      failure_behaviour: "If e-NAM dashboards are unavailable or incompatible, skip cross-check comparison cleanly without blocking primary ingestion or fabricating values."
+      notes: "Role is strictly CROSS_CHECK_ONLY; primary historical ingestion remains agmarknet_mandi_prices."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_HTML_AND_CLIENT_JS_INSPECTION"
+        reference_url: "https://enam.gov.in/dashboard/trade-data"
+        retrieved_at: "2026-12-07T21:33:46+05:30"
+        verified_claims: "HTTP 200 HTML ('e-NAM | Trade Details') confirming State/APMC/Commodity/From date/To date/Refresh filters, table headers (State, APMC's, Commodity, Min/Modal/Max Price, Commodity Traded, Unit, Date), commented-out Commodity Arrivals column, and absence of CSV/Excel export buttons."
+        verification_method: "Bounded HTTP GET inspection of official page HTML and inline UI script without invoking undocumented internal AJAX endpoints."
+        notes: "Headless Chrome DevTools inspection blocked by host Node v20.18.0; /web/dahsboard/live_price_view and /web/surveys_new/trading_details returned empty shell pages."
+      - evidence_type: "PORTAL_HTML_AND_POLICY_INSPECTION"
+        reference_url: "https://enam.gov.in/dashboard/live_price"
+        retrieved_at: "2026-12-07T21:35:00+05:30"
+        verified_claims: "HTTP 200 across /dashboard/live_price, /dashboard/agmarknet (which adds Export to Excel for AGMARKNET data), /eNam-mandi-status, /resources/FAQs-of-eNam (SFAC Lead Implementing Agency under MoAFW), /Privacy-Policy, and /NAMREPORT/faces/infrastructure/SLogin.jsf; www.enam.gov.in/NAMV2/screen-board/index.html failed TLS verification (expired certificate)."
+        verification_method: "Bounded HTTP GET requests using Python requests."
+        notes: "Establishes MoAFW/SFAC governance, copyright notice, and absence of open data licence or documented public API."
+
+  - source_id: "enam_rems_prices"
+    source_name: "e-NAM ReMS Price Dissemination Dashboard"
+    source_type: "MARKET_PRICE_AND_ARRIVALS"
+    owner: "Small Farmers' Agribusiness Consortium (SFAC) / Ministry of Agriculture and Farmers' Welfare (disseminating ReMS — Rashtriya e-Market Services market data on e-NAM)"
+    official_url: "https://enam.gov.in/dashboard/rems"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://enam.gov.in/dashboard/rems"
+      response_format: "Interactive AngularJS HTML table (#karnatakaGrid); no CSV, Excel, or PDF export controls present."
+      access_notes: "Role: CROSS_CHECK_ONLY (INTERACTIVE_PORTAL_ONLY / NO_DOCUMENTED_MACHINE_ACCESS_FOUND). Separate from /dashboard/trade-data because HTML defines table id='karnatakaGrid', filters by single From date (dd/mm/yy) without To date, and exposes both Sold(Qty) and Total Arrival(Qty)."
+
+    authentication:
+      required: false
+      method: "No login required on public /dashboard/rems page."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "No documented public REST API or token mechanism exists."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "No pagination dropdown observed in /dashboard/rems HTML."
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "Interactive AngularJS binding renders rows client-side."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No documented rate limit."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "UNVERIFIED"
+      geographic_coverage: "HTML table id='karnatakaGrid' specifically references Karnataka alongside State/APMC's selectors; live populated APMC list requires browser execution."
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "Single 'From date' picker (dd/mm/yy) only — no multi-date range selector ('To date') exists on /dashboard/rems."
+      notes: "Not suitable for multi-year batch historical retrieval."
+
+    update_latency:
+      publication_frequency: "Daily"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Page displays selected date view without documented observation-level publication or revision timestamps."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      price_units: "Column headers state Max Price(Rs.), Min Price(Rs.), Modal Price(Rs.); exact weight unit appears in separate 'Unit' column and remains UNVERIFIED."
+      arrival_units: "Sold(Qty) and Total Arrival(Qty) share or reference the 'Unit' column; actual unit values remain UNVERIFIED."
+
+    licence_terms:
+      licence_name: "Copyright 2023 National Agriculture Market Project (no separate Open Data Licence or standalone Terms of Use URL published on enam.gov.in)"
+      licence_url: "UNVERIFIED"
+      terms_url: "https://enam.gov.in/Privacy-Policy"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Footer states 'Copyright 2023 National Agriculture Market Project. All rights reserved'."
+      restrictions: "Subject to e-NAM portal notices and ReMS upstream ownership; no automated extraction permission documented."
+      notes: "Do not assume ReMS/e-NAM data is covered by data.gov.in GODL."
+
+    fields:
+      - source_field_name: "Commodity"
+        canonical_field_name: "commodity_id"
+        description: "Commodity name in #karnatakaGrid table."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column; Variety and Grade columns absent."
+        transformation_notes: "Verify commodity label parity before comparing with AGMARKNET."
+      - source_field_name: "Max Price(Rs.)"
+        canonical_field_name: "UNVERIFIED"
+        description: "Maximum price in INR."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column."
+        transformation_notes: "Confirm Unit column value before comparison."
+      - source_field_name: "Min Price(Rs.)"
+        canonical_field_name: "UNVERIFIED"
+        description: "Minimum price in INR."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column."
+        transformation_notes: "Confirm Unit column value before comparison."
+      - source_field_name: "Modal Price(Rs.)"
+        canonical_field_name: "modal_price"
+        description: "Modal price in INR reported via ReMS dissemination."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column."
+        transformation_notes: "Verify whether ReMS auction modal price and AGMARKNET modal price share the same underlying APMC feed before treating as independent cross-check."
+      - source_field_name: "Sold(Qty)"
+        canonical_field_name: "UNVERIFIED"
+        description: "Quantity sold on platform."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column; distinct from Total Arrival(Qty)."
+        transformation_notes: "Do not treat Sold(Qty) as total mandi arrivals."
+      - source_field_name: "Total Arrival(Qty)"
+        canonical_field_name: "UNVERIFIED"
+        description: "Total arrival quantity displayed alongside Sold(Qty)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column."
+        transformation_notes: "Verify unit against AGMARKNET Metric Tonnes before cross-checking."
+      - source_field_name: "Unit"
+        canonical_field_name: "UNVERIFIED"
+        description: "Unit string column."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible HTML column."
+        transformation_notes: "Verify whether price unit and quantity unit are both represented or implied."
+
+    limitations:
+      - "Interactive single-date dashboard only (From date picker without To date or CSV/Excel export)."
+      - "No documented public API; live AngularJS dropdown options and Karnataka row data could not be rendered without Chrome DevTools MCP."
+      - "Upstream sharing between ReMS Karnataka mandis and AGMARKNET Karnataka APMC reports is UNVERIFIED — cross-source statistical independence cannot be assumed."
+      - "Retained strictly as CROSS_CHECK_ONLY."
+
+    verified_at: "2026-12-07T21:36:00+05:30"
+
+    fallback:
+      alternative_source_ids: "UNVERIFIED"
+      compatibility_requirements: "Not an approved fallback or replacement for agmarknet_mandi_prices."
+      failure_behaviour: "Skip optional ReMS visual cross-check when unavailable; never fabricate or zero-fill primary data."
+      notes: "Karnataka ReMS portal itself may also be evaluated separately if required, outside Step 28 e-NAM scope."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "REMS_DISSEMINATION_HTML_INSPECTION"
+        reference_url: "https://enam.gov.in/dashboard/rems"
+        retrieved_at: "2026-12-07T21:35:00+05:30"
+        verified_claims: "HTTP 200 HTML ('e-NAM | Trade Details' — 'ReMS Price Dissemination') confirming table id='karnatakaGrid', State/APMC/Commodity/From date (dd/mm/yy)/Refresh controls, 7 columns (Commodity, Max Price(Rs.), Min Price(Rs.), Modal Price(Rs.), Sold(Qty), Total Arrival(Qty), Unit), and absence of export buttons."
+        verification_method: "Bounded HTTP GET inspection of /dashboard/rems HTML without invoking internal client-side endpoints."
+        notes: "AngularJS custom_angularjs.js requires live browser execution to inspect populated rows."
+
+  - source_id: "rems_public_prices"
+    source_name: "Karnataka ReMS Unified Market Platform (UMP) — Consolidated Daily Arrivals & Price Ticker"
+    source_type: "MARKET_PRICE_AND_ARRIVALS"
+    owner: "Rashtriya e Market Services Private Limited (ReMSL) — 50:50 joint venture of Government of Karnataka and NCDEX e-Markets Limited (NeML)"
+    official_url: "https://ka54.remsl.in/UMPeMandi/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://ka54.remsl.in/UMPeMandi/"
+      response_format: "Interactive AngularJS ui-grid modal ('Consolidated Daily Arrivals') rendered in browser; grid export menu explicitly disabled (enableGridMenu: false) and no CSV/Excel export controls present."
+      access_notes: "Role: CROSS_CHECK_ONLY (NO_EXPORT_FOUND / API UNVERIFIED). https://ka54.remsl.in/UMPeMandi/ and https://trader.remsl.in/UMPeMandi/ serve valid HTTPS (HTTP 200). Full UMP trading and MIS screens require stakeholder login (UserId, Password, CAPTCHA; Form 37A registration per registration guidelines). Corporate site https://www.remsl.in/index.php/price-d fails strict HTTPS TLS validation (self-signed certificate) and over plaintext HTTP shows only static placeholder text ('PriceDashboard TUR')."
+
+    authentication:
+      required: false
+      method: "No login required to open the public Consolidated Daily Arrivals modal link on https://ka54.remsl.in/UMPeMandi/; trader/official UMP portals require registered UserId, Password, and CAPTCHA (Form 37A APMC licence)."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "No official public API or researcher API key registration is documented on remsl.in or ka54.remsl.in/UMPeMandi/. No ReMS API key variable should be added."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "AngularJS ui-grid renders totalPages/totalRows in UI, while controller sets enablePaginationControls: false."
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "No public API pagination contract exists."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "API availability is UNVERIFIED; no documented rate limits."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "UNVERIFIED"
+      geographic_coverage: "Karnataka UMP APMCs (market selector marketCodeDesc populated client-side; https://remsl.in also lists divisions under Karnataka)."
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "Single date field ('todaysDate' / consolidatedDailyArrivals.marketDate) in Consolidated Daily Arrivals modal; no multi-date range export exists."
+      notes: "Historical coverage remains UNVERIFIED; not demonstrated as a multi-year batch source."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Ticker modal displays single marketDate without documented observation-level publication timestamps or revision logs."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      price_units: "Price columns Min Price, Max Price, Modal Price pair with UOM column; exact unit values remain UNVERIFIED in live rows."
+      arrival_units: "Total Arrival (key TH_TotalArrivalQtl suggests quintals in resource keys) and Sold pair with UOM column; exact units remain UNVERIFIED without live row inspection."
+
+    licence_terms:
+      licence_name: "ReMSL Copyright and Privacy Policy (Terms of Use referenced in Privacy Policy without dedicated public Terms URL)"
+      licence_url: "UNVERIFIED"
+      terms_url: "http://www.remsl.in/index.php/about-us/privacy-policy"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Corporate site footers state 'Copyright©2016 REMS Pvt.Ltd. All rights reserved' and 'Copyright©2019 REMS Pvt.Ltd. All rights reserved'."
+      restrictions: "ReMSL Privacy Policy states use of ReMSL Services is subject to Privacy Policy and Terms of Use (latter URL not located publicly) and covers user/trade personal information; no public open data licence or bulk scraping permission exists."
+      notes: "Note: https://www.remsl.in/index.php/about-us/privacy-policy fails TLS (self-signed cert); readable only over plaintext http://www.remsl.in/."
+
+    fields:
+      - source_field_name: "commodity"
+        canonical_field_name: "commodity_id"
+        description: "Commodity name in Consolidated Daily Arrivals grid (Variety and Grade columns absent)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in NewLoggedInController.js columnDefs; live values require interactive browser execution."
+        transformation_notes: "Missing Variety/Grade limits direct variety-level joins against AGMARKNET."
+      - source_field_name: "uom"
+        canonical_field_name: "UNVERIFIED"
+        description: "Unit of measurement string (displayName: 'UOM')."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; exact runtime values unverified."
+        transformation_notes: "Verify before any numeric unit conversion."
+      - source_field_name: "totalArrival"
+        canonical_field_name: "UNVERIFIED"
+        description: "Total arrival quantity (resource key TH_TotalArrivalQtl)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; distinct from Sold."
+        transformation_notes: "Verify UOM vs AGMARKNET Metric Tonnes before cross-checking."
+      - source_field_name: "sold"
+        canonical_field_name: "UNVERIFIED"
+        description: "Quantity sold on UMP platform (resource key TH_SOLD)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; platform sold quantity is not total mandi arrivals."
+        transformation_notes: "Never merge Sold into mandi arrivals."
+      - source_field_name: "minPrice"
+        canonical_field_name: "UNVERIFIED"
+        description: "Minimum price (resource key TH_MINPRICE)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; currency/unit unverified on live rows."
+        transformation_notes: "Confirm INR per quintal before comparing."
+      - source_field_name: "maxPrice"
+        canonical_field_name: "UNVERIFIED"
+        description: "Maximum price (resource key TH_MaxPrice)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs."
+        transformation_notes: "Confirm INR per quintal before comparing."
+      - source_field_name: "modalPrice"
+        canonical_field_name: "modal_price"
+        description: "Modal price (resource key TH_ModelPrice)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Visible in columnDefs; auction modal price vs APMC modal price comparability requires live check."
+        transformation_notes: "Cross-check only; do not overwrite AGMARKNET modal prices."
+
+    limitations:
+      - "No official public API verified (API availability UNVERIFIED / NOT_DOCUMENTED); internal AngularJS CommonService calls are browser-internal."
+      - "No CSV, Excel, or PDF dataset export exists: active ui-grid config sets enableGridMenu: false (NO_EXPORT_FOUND)."
+      - "Corporate site https://www.remsl.in/* fails strict HTTPS TLS validation (self-signed certificate), and http://www.remsl.in/index.php/price-d renders only static placeholder text."
+      - "Host Chrome DevTools MCP unavailable (Node v20.18.0 < 20.19.0), leaving live Karnataka market rows, commodity labels, units, and historical depth UNVERIFIED."
+      - "PIB release PRID=1620050 documents official e-NAM <-> UMP SSO interoperability launched 2020-05-01; upstream overlap with AGMARKNET Karnataka APMC reports is UNVERIFIED."
+
+    verified_at: "2026-12-07T22:47:00+05:30"
+
+    fallback:
+      alternative_source_ids: "UNVERIFIED"
+      compatibility_requirements: "ReMS is NOT an approved fallback or replacement for agmarknet_mandi_prices."
+      failure_behaviour: "Keep role strictly CROSS_CHECK_ONLY; skip visual cross-check when unavailable without altering primary data."
+      notes: "No ReMS API credential setting exists; do not merge ReMS quantities/prices into primary datasets."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "UMP_PORTAL_AND_CONTROLLER_INSPECTION"
+        reference_url: "https://ka54.remsl.in/UMPeMandi/"
+        retrieved_at: "2026-12-07T22:45:30+05:30"
+        verified_claims: "HTTP 200 valid HTTPS serving UMP Version 7.0.0.146 login portal plus Consolidated Daily Arrivals modal (#dailyArrivalsModal) with 7 columns (commodity, uom, totalArrival, sold, minPrice, maxPrice, modalPrice), single date field todaysDate, and enableGridMenu: false in NewLoggedInController.js."
+        verification_method: "Bounded HTTP GET of https://ka54.remsl.in/UMPeMandi/ and public static controller NewLoggedInController.js?ver=43 without invoking private backend endpoints or bypassing login."
+        notes: "https://trader.remsl.in/ and https://ka.remsl.in/Login/LoginHome.aspx also redirect cleanly to ka54.remsl.in/UMPeMandi/."
+      - evidence_type: "INTEROPERABILITY_AND_TLS_INSPECTION"
+        reference_url: "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1620050&lang=2&reg=48"
+        retrieved_at: "2026-12-07T22:44:10+05:30"
+        verified_claims: "HTTP 200 PIB MoAFW press release dated 01 May 2020 documenting e-NAM integration with Karnataka ReMS UMP via Single Sign On and Hubli-Kurnool live groundnut/maize trading; meanwhile https://www.remsl.in/ and https://remsl.in/ failed strict TLS verification (self-signed certificate)."
+        verification_method: "Bounded HTTP GET verification of PIB release and TLS/HTTP checks on remsl.in."
+        notes: "Proves institutional UMP <-> e-NAM interoperability while corporate https://www.remsl.in/ lacks valid CA TLS certificate."
+
+  - source_id: "rems_market_reference"
+    source_name: "ReMSL Karnataka UMP Market Directory Pages"
+    source_type: "OTHER"
+    owner: "Rashtriya e Market Services Private Limited (ReMSL)"
+    official_url: "http://remsl.in/index.php/ump-market"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "http://remsl.in/index.php/ump-market"
+      response_format: "Static HTML division index linking to Karnataka district market tables (Market, Major Commodities, Major Trade days, Address, Phone)."
+      access_notes: "Role: MARKET_REFERENCE_INFORMATION / CROSS_CHECK_ONLY (VISIBLE_NOT_DOWNLOADABLE). Notice https://remsl.in/index.php/ump-market failed TLS (self-signed certificate), so content was inspected over plaintext HTTP (http://remsl.in/index.php/ump-market and district pages e.g. belgaum-market-details, dharwar-market-details). Source_type OTHER covers qualitative APMC reference directories."
+
+    authentication:
+      required: false
+      method: "No authentication required on static HTML directory pages."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "Read-only reference HTML; no API credentials needed."
+
+    pagination:
+      supported: false
+      method: "Static HTML table per district page."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "NOT_APPLICABLE"
+      notes: "Not a paginated API."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Static CMS pages; no documented API rate limits."
+
+    historical_availability:
+      earliest_available_date: "NOT_APPLICABLE"
+      latest_available_date: "NOT_APPLICABLE"
+      documented_coverage: "Lists 4 Karnataka divisions (Bangalore, Mysore, Belgaum, Gulbarga) and constituent districts."
+      observed_coverage: "Inspected Belagavi (Bailahongal, Gokak, Athani, Kudachi, Nandagada, Nippani) and Dharwad (Dharwad, Annigeri, Hubli, Kalaghatagi, Kundagola) district market tables naming Cotton, Groundnut, and Dry Chilly among major commodities."
+      geographic_coverage: "Karnataka agricultural marketing divisions."
+      commodity_coverage: "Qualitative 'Major Commodities' text per APMC (e.g. Hubli: Cotton, Dry Chilly, Groundnut; Bailahongal: Cotton, Soyabean; Athani: Maize, Groundnut)."
+      historical_access_method: "NOT_APPLICABLE"
+      notes: "Reference directory only; contains no time-series prices or quantities."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Static Joomla CMS pages copyright 2016; currency of market list is UNVERIFIED."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      price_units: "NOT_APPLICABLE"
+      arrival_units: "NOT_APPLICABLE"
+
+    licence_terms:
+      licence_name: "ReMSL Copyright Notice (Copyright 2016 REMS Pvt.Ltd. All rights reserved)"
+      licence_url: "UNVERIFIED"
+      terms_url: "http://www.remsl.in/index.php/about-us/privacy-policy"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Copyright©2016 REMS Pvt.Ltd. All rights reserved."
+      restrictions: "No open data licence or bulk scraping permission documented; HTTPS self-signed TLS defect."
+      notes: "Use strictly as read-only contextual reference for Karnataka APMC reconciliation."
+
+    fields:
+      - source_field_name: "Market"
+        canonical_field_name: "market_id"
+        description: "APMC market name listed in district table."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "false"
+        example_value: "Hubli"
+        availability_notes: "Observed on plaintext http://remsl.in/index.php/belgaum-division/dharwar-market-details."
+        transformation_notes: "Do not assume exact string parity with AGMARKNET names (e.g. 'Hubli' vs 'APMC Hubballi')."
+      - source_field_name: "Major Commodities"
+        canonical_field_name: "UNVERIFIED"
+        description: "Comma-separated major crops traded at the APMC."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "Cotton, Dry Chilly, Groundnut"
+        availability_notes: "Observed text column; spelling varies (e.g. 'Dry Chilly' vs AGMARKNET 'Dry Chillies')."
+        transformation_notes: "Qualitative indicator only, not authoritative historical coverage."
+      - source_field_name: "Major Trade days"
+        canonical_field_name: "UNVERIFIED"
+        description: "Scheduled APMC market trading days."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "All working days"
+        availability_notes: "Useful context for distinguishing scheduled non-trading days from missing data."
+        transformation_notes: "Needs verification before treating as current calendar."
+
+    limitations:
+      - "HTTPS fails strict TLS verification (self-signed certificate); only plaintext HTTP returned 200."
+      - "Static CMS HTML tables (Copyright 2016); contains no downloadable CSV/JSON dataset and no time-series observations."
+      - "Spelling differences vs AGMARKNET (e.g., 'Dry Chilly' vs 'Dry Chillies', 'Hubli' vs 'APMC Hubballi')."
+
+    verified_at: "2026-12-07T22:47:00+05:30"
+
+    fallback:
+      alternative_source_ids: "UNVERIFIED"
+      compatibility_requirements: "Reference context only; not a fallback dataset."
+      failure_behaviour: "Proceed with AGMARKNET canonical market mapping if remsl.in is unreachable."
+      notes: "Secondary qualitative reference only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "CMS_DIRECTORY_HTML_INSPECTION"
+        reference_url: "http://remsl.in/index.php/ump-market"
+        retrieved_at: "2026-12-07T22:45:00+05:30"
+        verified_claims: "Plaintext HTTP 200 confirming 4 Karnataka divisions and Belgaum/Dharwar district APMC directory tables naming Cotton, Dry Chilly, and Groundnut; meanwhile http://www.remsl.in/index.php/price-d showed only placeholder text ('PriceDashboard TUR') and http://krishimaratavahini.kar.nic.in/reports/Main_Rep.aspx failed DNS resolution."
+        verification_method: "Bounded HTTP GET inspection (strict HTTPS attempted first and failed TLS verification)."
+        notes: "Recorded http:// URLs accurately as observed plaintext responses."
+
+  - source_id: "nasa_power_daily"
+    source_name: "NASA POWER Daily Agroclimatology Point API (Data v10 / Daily API v2.10.5)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "National Aeronautics and Space Administration (NASA) Langley Research Center — Prediction Of Worldwide Energy Resources (POWER) Project, NASA Earth Science Division"
+    official_url: "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"
+
+    access_method:
+      type: "REST_API"
+      endpoint_url: "https://power.larc.nasa.gov/api/temporal/daily/point"
+      response_format: "Analysis-ready JSON, CSV, NetCDF, ASCII, or ICASA (AG community); JSON and CSV verified live via HTTP 200."
+      access_notes: "Selected PRIMARY operational weather data acquisition source for KCCPI (Step 30 decision: Scenario B). Directly queryable by point coordinates (latitude, longitude), YYYYMMDD start/end bounds, community=AG, and up to 20 parameters per single-point request, with no API key required and zero additional Python dependencies."
+
+    authentication:
+      required: false
+      method: "No authentication, OAuth, or API key required for NASA POWER public Daily REST API."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "KCCPI_WEATHER_API_KEY in .env.example / settings.py is NOT required when ingesting from NASA POWER."
+
+    pagination:
+      supported: false
+      method: "Single HTTP GET returns the full requested YYYYMMDD start-to-end daily series for one point coordinate; chunk multi-year acquisitions across bounded coordinate batches (deduplicated to unique MERRA-2 grid cells)."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "Maximum 20 parameters per single-point submission (regional endpoint limited to 1 parameter)."
+      termination_condition: "Single response covers [start, end] inclusive; missing or out-of-range dates carry fill_value (-999.0) rather than omitting keys."
+      notes: "Verified JSON responses returned all 14 dates (20210908..20210921) and all 17 dates (20261120..20261206) in single requests under 1.7s."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "https://power.larc.nasa.gov/docs/services/api/temporal/daily/"
+      notes: "Official docs publish no fixed req/min quota but state verbatim: 'Warning: If your application persists in requesting the same relative location, it will potentially be blocked.' KCCPI ingestion must map markets/districts to unique 0.5 deg x 0.625 deg grid cells, cache responses locally, use sequential or <= 2 bounded workers, and wait >= 0.5-1.0s between requests."
+
+    historical_availability:
+      earliest_available_date: "1981-01-01"
+      latest_available_date: "2026-12-01"
+      documented_coverage: "MERRA-2 meteorological archive from 1981-01-01 to 1-2 months behind real time, extended to Near Real Time (~2 days nominal lag) by GMAO GEOS-IT; radiation (CERES SYN1deg / FLASHFlux) and high-resolution IMERG precipitation (0.1 deg, UTC-only, from 1998-06-01) also served."
+      observed_coverage: "Verified 14/14 valid days for 2021-09-08 to 2021-09-21 (Hubballi and Raichur) and 12/17 valid meteorological days for 2026-11-20 to 2026-12-06 under time-standard=LST (latest valid date 2026-12-01 LST; 2026-12-02 under time-standard=UTC; ALLSKY_SFC_SW_DWN latest valid 2026-11-29 LST; IMERG_PRECTOT returned -999.0 across 2026-11-20..2026-12-06 under both LST and UTC)."
+      geographic_coverage: "Global WGS84 grids; meteorological MERRA-2/GEOS-IT native grid is 0.5 deg latitude x 0.625 deg longitude (~55 km x 69 km over Karnataka); CERES SYN1deg solar grid is 1.0 deg x 1.0 deg."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "GET https://power.larc.nasa.gov/api/temporal/daily/point?parameters=...&community=AG&latitude=...&longitude=...&start=YYYYMMDD&end=YYYYMMDD&time-standard=LST&format=JSON"
+      notes: "Covers 1,911 of 1,916 days (99.7%) of KCCPI's target weather window (2021-09-08 to 2026-12-06) as of 2026-12-07 IST, excluding only the trailing 5-day NRT latency tail."
+
+    update_latency:
+      publication_frequency: "Daily"
+      documented_latency: "GMAO GEOS-IT near-real-time meteorology nominal ~2 days; finalized GMAO MERRA-2 reanalysis lags ~1-2+ months behind real time (POWER docs recommend ending climate trend analyses 2 months behind NRT)."
+      observed_latency: "On 2026-12-07T23:20+05:30: PRECTOTCORR, T2M, T2M_MAX, T2M_MIN, RH2M, and WS2M populated through 2026-12-01 (6-day lag in LST; 2026-12-02 or 5-day lag in UTC); ALLSKY_SFC_SW_DWN populated through 2026-11-29 LST (8-day lag)."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "Daily GEOS-IT values are appended at ~2-6 days lag and subsequently superseded every several months when finalized MERRA-2 fields arrive; JSON header.sources records whether a slice came from MERRA2 vs GEOSIT, but per-row publication/revision timestamps are not exposed."
+      notes: "To prevent silent backfill leakage or preliminary GEOS-IT vs finalized MERRA-2 drift, KCCPI must record ingested_at, time_standard, and header.sources metadata, and treat trailing ~2 months as provisional GEOS-IT."
+
+    timezone: "LST (Local Solar Time, default, ~UTC+5h00m over 75 deg E Karnataka, within ~30 min of Asia/Kolkata) or UTC via explicit time-standard=UTC."
+
+    units:
+      PRECTOTCORR: "mm/day"
+      T2M: "C"
+      T2M_MAX: "C"
+      T2M_MIN: "C"
+      RH2M: "%"
+      WS2M: "m/s"
+      ALLSKY_SFC_SW_DWN: "MJ/m^2/day"
+      IMERG_PRECTOT: "mm/day"
+
+    licence_terms:
+      licence_name: "NASA Earth Science Open Data / Public Data Product Referencing Policy"
+      licence_url: "https://power.larc.nasa.gov/docs/referencing/"
+      terms_url: "https://power.larc.nasa.gov/docs/referencing/"
+      automated_access_permitted: true
+      academic_use_permitted: true
+      redistribution_permitted: "PARTIALLY_VERIFIED"
+      attribution_requirements: "Include both POWER Reference (NASA Langley Research Center POWER project funded through NASA Earth Science Division) and POWER Data Reference (service name, version number e.g. Daily API v2.10.5 / Data v10, and date accessed). Send publication/report notice to larc-power-project@mail.nasa.gov and notify POWER team upon redistribution."
+      restrictions: "Avoid repeated queries to identical relative locations or automated rate abuse (docs warn requests may be blocked)."
+      notes: "NASA POWER provides public analysis-ready endpoints expressly for programmatic user applications."
+
+    fields:
+      - source_field_name: "PRECTOTCORR"
+        canonical_field_name: "precipitation_mm"
+        description: "Bias-corrected total surface precipitation from MERRA-2 (historical) / GEOS-IT (NRT tail)."
+        data_type: "float"
+        unit: "mm/day"
+        nullable: false
+        example_value: "5.38"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST; uses fill_value=-999.0 for unavailable trailing days."
+        transformation_notes: "Convert exact fill_value (-999.0) to missing/NaN before aggregation; never replace missing days with 0.0."
+      - source_field_name: "T2M"
+        canonical_field_name: "temperature_mean_c"
+        description: "Daily average dry-bulb air temperature at 2 meters above surface."
+        data_type: "float"
+        unit: "C"
+        nullable: false
+        example_value: "23.65"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Verify T2M_MIN <= T2M <= T2M_MAX after converting -999.0 fill values to null."
+      - source_field_name: "T2M_MAX"
+        canonical_field_name: "temperature_max_c"
+        description: "Daily maximum of hourly 2-meter air temperatures."
+        data_type: "float"
+        unit: "C"
+        nullable: false
+        example_value: "27.49"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Convert -999.0 to null."
+      - source_field_name: "T2M_MIN"
+        canonical_field_name: "temperature_min_c"
+        description: "Daily minimum of hourly 2-meter air temperatures."
+        data_type: "float"
+        unit: "C"
+        nullable: false
+        example_value: "21.39"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Convert -999.0 to null."
+      - source_field_name: "RH2M"
+        canonical_field_name: "relative_humidity_pct"
+        description: "Daily average relative humidity at 2 meters."
+        data_type: "float"
+        unit: "%"
+        nullable: false
+        example_value: "86.81"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Validate bounds [0, 100] after nulling -999.0."
+      - source_field_name: "WS2M"
+        canonical_field_name: "wind_speed_2m_ms"
+        description: "Daily average wind speed at 2 meters above surface."
+        data_type: "float"
+        unit: "m/s"
+        nullable: false
+        example_value: "5.29"
+        availability_notes: "Available 1981-01-01 to 2026-12-01 LST."
+        transformation_notes: "Convert -999.0 to null; validate >= 0."
+      - source_field_name: "ALLSKY_SFC_SW_DWN"
+        canonical_field_name: "solar_radiation_mj_m2_day"
+        description: "All-sky surface shortwave downward solar irradiance (CERES SYN1deg historical / FLASHFlux NRT)."
+        data_type: "float"
+        unit: "MJ/m^2/day"
+        nullable: false
+        example_value: "15.75"
+        availability_notes: "Coarser 1.0 deg x 1.0 deg grid; lagged to 2026-11-29 LST on 2026-12-07 test."
+        transformation_notes: "Optional secondary feature; note 1.0 deg resolution and slightly longer NRT lag."
+
+    limitations:
+      - "Gridded reanalysis/model estimates (0.5 deg x 0.625 deg, ~55 km x 69 km over Karnataka) rather than direct IMD APMC rain-gauge measurements; local orographic convection (e.g., Western Ghats vs Deccan plateau) can differ from grid-box averages."
+      - "Recent trailing ~1-2 months come from GMAO GEOS-IT (lacking MERRA-2 surface rain-gauge precipitation normalization) until finalized MERRA-2 updates arrive; silent historical revision can occur inside that window."
+      - "Observed ~5-6 calendar-day NRT lag for meteorology (last populated 2026-12-01 LST / 2026-12-02 UTC on 2026-12-07) and ~8-day lag for FLASHFlux solar irradiance."
+      - "IMERG_PRECTOT (0.1 deg) is unavailable in LST (returns -999.0) and also returned -999.0 for 2026-11-20..2026-12-06 under UTC."
+      - "Daily grid average elevation (e.g., 627.7m at Hubballi, 370.49m at Raichur) can smooth steep micro-climates unless site-elevation or local caveats are noted."
+
+    verified_at: "2026-12-07T23:20:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "imd_daily_gridded_rainfall"
+        - "imd_daily_gridded_temperature"
+      compatibility_requirements: "Historical IMD 0.25 deg rainfall (1901-2025) and 1.0 deg temperature (1951-2025) use different grid geometries, calendar cutoffs (stopping at 2025 in yearly archives), and UNDEF sentinels (-999.0 vs 99.9); compatible only for offline post-hoc calibration/cross-check, not drop-in real-time substitution."
+      failure_behaviour: "Treat -999.0 or HTTP outages as explicit missing weather observations; respect documented lag cutoff rules and never forward-fill or zero-fill rain/temperature silently."
+      notes: "Do not silently splice IMD 2021-2025 gauge rainfall into 2026 NASA POWER reanalysis within a single training feature without explicit regime indicator or separate evaluation."
+
+    verification_status: "VERIFIED"
+
+    evidence:
+      - evidence_type: "API_OPENAPI_AND_PARAMETER_CATALOG"
+        reference_url: "https://power.larc.nasa.gov/api/temporal/daily/openapi.json"
+        retrieved_at: "2026-12-07T23:18:00+05:30"
+        verified_claims: "HTTP 200 OpenAPI v3.0.2 specification for POWER Daily API v2.10.5 and /api/system/manager/parameters?community=AG&temporal=daily returning 152 daily AG parameter definitions, exact units, and MERRA-2/IMERG/POWER descriptions."
+        verification_method: "Bounded HTTP GET inspection against official NASA POWER API metadata endpoints."
+        notes: "No credentials required."
+      - evidence_type: "BOUNDED_API_SAMPLE_VERIFICATION"
+        reference_url: "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,RH2M,WS2M,ALLSKY_SFC_SW_DWN&community=AG&longitude=75.1240&latitude=15.3647&start=20210908&end=20210921&time-standard=LST&format=JSON"
+        retrieved_at: "2026-12-07T23:20:00+05:30"
+        verified_claims: "5 bounded live requests (JSON and CSV; Hubballi 75.1240E/15.3647N and Raichur 77.3544E/16.2070N; 2021-09-08..21 and 2026-11-20..12-06; LST and UTC) all succeeded with HTTP 200 in 0.58-1.62s; confirmed 14/14 valid historical days with 0 physical bound violations, MERRA2->GEOSIT transition, exact NRT lag (last populated 2026-12-01 LST / 2026-12-02 UTC), and LST exclusion of IMERG_PRECTOT."
+        verification_method: "Bounded Python requests execution with strict TLS verification and programmatic sanity checks."
+        notes: "Samples stored only in temporary scratch directory outside repository."
+
+  - source_id: "imd_daily_gridded_rainfall"
+    source_name: "IMD Pune CMPG High-Resolution Daily Gridded Rainfall Dataset (0.25 deg x 0.25 deg)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "India Meteorological Department (IMD), Climate Monitoring and Prediction Group (CMPG), Climate Research & Services, Pune, Ministry of Earth Sciences, Government of India"
+    official_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+      response_format: "Yearly HTML POST form (action=RF25.php, NetCDF .nc) and sibling Binary form (Rainfall_25_Bin.html, .grd) for 1901-2025; separate daily Real-time Binary form at https://imdpune.gov.in/cmpg/Realtimedata/Rainfall/Rain_Download.html (.grd)."
+      access_notes: "Role: CROSS_CHECK_ONLY (not selected as primary automated source). Annual archive dropdown stops at 2025 (missing all of 2026); acquiring 2026 requires ~340 separate single-date POST requests to Real-time Binary .grd forms (241x281 grid vs archive 135x129 grid) and binary/NetCDF parsers outside core repo dependencies."
+
+    authentication:
+      required: false
+      method: "No login observed on public CMPG Griddata and Realtimedata HTML download forms."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Distinct from dsp.imdpune.gov.in which requires enrolment and charges."
+
+    pagination:
+      supported: false
+      method: "One calendar year per manual HTML select submission (1901-2025) on Griddata; one single calendar date per submission on Realtimedata."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "1 year per POST (Griddata archive) or 1 day per POST (Realtimedata)."
+      termination_condition: "Single binary or NetCDF file per selection."
+      notes: "No date-range JSON/REST query API exists on imdpune.gov.in."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No public API rate-limit documentation published on CMPG Griddata pages."
+
+    historical_availability:
+      earliest_available_date: "1901-01-01"
+      latest_available_date: "2025-12-31"
+      documented_coverage: "Page description states 1901-2024 (124 years), while HTML <select> options run from 2025 back to 1901; companion Real-time Rainfall binary page offers daily files."
+      observed_coverage: "Form options verified up to year 2025 on Rainfall_25_NetCDF.html and Rainfall_25_Bin.html; 2026 is absent from annual archives. Actual .nc/.grd binary payloads were not bulk-downloaded during Step 30 verification."
+      geographic_coverage: "Indian landmass: 135 x 129 grid from 6.5N, 66.5E to 38.5N, 100.0E at 0.25 deg x 0.25 deg resolution (Griddata archive); 241 x 281 grid on Real-time Rainfall/GPM forms."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "Interactive browser POST form per year (RF25.php) for NetCDF or Binary."
+      notes: "Covers 2021-09-08 to 2025-12-31 (~82% of KCCPI's 2021-09 to 2026-12 window) in yearly NetCDF files, leaving a 2026 operational/archive gap without single-day binary scraping."
+
+    update_latency:
+      publication_frequency: "Yearly (CMPG Griddata archive) / Daily (CMPG Realtimedata single-day binary)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "Annual archive lags into the following year (2026 absent on 2026-12-07); Real-time form requires manual single-date selection."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Not documented with machine-readable SLAs."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      rf: "mm"
+
+    licence_terms:
+      licence_name: "IMD Pune CMPG Citation & Disclaimer Notice (Pai et al., 2014)"
+      licence_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+      terms_url: "https://dsp.imdpune.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Cite Pai D.S., Latha Sridhar, Rajeevan M., Sreejith O.P., Satbhai N.S. and Mukhopadhyay B. (2014), MAUSAM 65(1):1-18."
+      restrictions: "IMD disclaims all liability; commercial reproduction terms on dsp.imdpune.gov.in prohibit reproduction for commercial purposes without permission; automated bulk form scraping permission is UNVERIFIED."
+      notes: "High academic credibility as Indian rain-gauge reference."
+
+    fields:
+      - source_field_name: "rf"
+        canonical_field_name: "precipitation_mm"
+        description: "Daily gridded rainfall over India at 0.25 deg x 0.25 deg (135 x 129 grid in NetCDF/GrADS binary)."
+        data_type: "float"
+        unit: "mm"
+        nullable: false
+        example_value: "UNVERIFIED"
+        availability_notes: "UNDEF value documented in sample GrADS .ctl as -999.0; yearly NetCDF covers 1901-2025."
+        transformation_notes: "Requires netCDF4/xarray or scipy/struct binary reader (not installed in KCCPI core pyproject.toml)."
+
+    limitations:
+      - "Annual NetCDF/Binary archive ends at 2025 on 2026-12-07; does not cover 2026-01-01 to 2026-12-06."
+      - "Rainfall only — temperature, humidity, wind speed, and solar irradiance must come from separate pages or binary files."
+      - "2026 real-time files are single-date raw .grd binary POST submissions on a 241 x 281 grid (different geometry from 135 x 129 archive)."
+      - "No REST API or machine-readable JSON/CSV download."
+
+    verified_at: "2026-12-07T23:22:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "nasa_power_daily"
+      compatibility_requirements: "Use only for optional offline post-hoc gauge validation/calibration against NASA POWER PRECTOTCORR across overlapping 2021-2025 historical dates."
+      failure_behaviour: "Proceed with primary nasa_power_daily dataset if IMD CMPG forms are unavailable."
+      notes: "Retained as reference/cross-check benchmark only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "WEB_FORM_AND_METADATA_INSPECTION"
+        reference_url: "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html"
+        retrieved_at: "2026-12-07T23:16:00+05:30"
+        verified_claims: "HTTP 200 HTML confirming 0.25 deg x 0.25 deg grid (135x129, 6.5N-38.5N, 66.5E-100.0E, mm, UNDEF -999.0), POST form RF25.php with yearly dropdown options 1901-2025 (2026 absent), Pai et al. (2014) citation, and companion Rain_Download.html real-time daily binary forms (241x281)."
+        verification_method: "Bounded HTTP GET inspection of official imdpune.gov.in HTML pages without bulk payload download."
+        notes: "Binary/NetCDF payload contents not extracted locally during Step 30."
+
+  - source_id: "imd_daily_gridded_temperature"
+    source_name: "IMD Pune CMPG Daily Gridded Maximum & Minimum Temperature Datasets (1.0 deg x 1.0 deg Binary)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "India Meteorological Department (IMD), Climate Monitoring and Prediction Group (CMPG), Climate Research & Services, Pune, Ministry of Earth Sciences, Government of India"
+    official_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+      response_format: "Raw Fortran/C unformatted direct-access binary (.grd) via yearly HTML POST forms (Max_1_Bin.html -> maxtemp.php and Min_1_Bin.html -> mintemp.php); companion daily real-time binary forms at Max1_Download.html and Min1_Download.html."
+      access_notes: "Not selected for KCCPI ingestion. Coarser 1.0 deg x 1.0 deg resolution (~111 km vs NASA POWER ~55 km), raw .grd binary only (no NetCDF/CSV/JSON on checked Griddata Max/Min forms), yearly archive stops at 2025, and missing 2026 requires per-day HTML form scraping."
+
+    authentication:
+      required: false
+      method: "No login observed on public CMPG Max_1_Bin.html / Min_1_Bin.html forms."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Public HTML POST form per year or per day."
+
+    pagination:
+      supported: false
+      method: "One calendar year per manual form submission (1951-2025); one single date per submission on Realtimedata."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "1 year per POST (archive) or 1 day per POST (real-time)."
+      termination_condition: "Single raw binary .grd file per submission."
+      notes: "Separate downloads required for Tmax and Tmin."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No rate-limit policy published."
+
+    historical_availability:
+      earliest_available_date: "1951-01-01"
+      latest_available_date: "2025-12-31"
+      documented_coverage: "Page text states 1951-2024 daily 1.0 x 1.0 deg; dropdown options run 2025 back to 1951. Companion Realtimedata/maxone and minone forms note availability from 2019-01-01."
+      observed_coverage: "Verified 2025 max year option in both Max_1_Bin.html and Min_1_Bin.html (2026 absent). Binary .grd files were not bulk-downloaded."
+      geographic_coverage: "Indian region 31 x 31 grid: Lat 7.5N to 37.5N (1.0 deg step), Lon 67.5E to 97.5E (1.0 deg step)."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "Interactive HTML POST per year/variable."
+      notes: "Covers 2021-09 to 2025-12 only in annual archives; 1.0 deg resolution puts large sections of Karnataka agro-climatic zones into single cells."
+
+    update_latency:
+      publication_frequency: "Yearly (archive) / Daily (real-time .grd)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "Annual archive ends at 2025 on 2026-12-07; real-time pages offer day-by-day .grd selection."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "UNVERIFIED"
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      tmax: "C"
+      tmin: "C"
+
+    licence_terms:
+      licence_name: "IMD Pune CMPG Data Disclaimer"
+      licence_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+      terms_url: "https://dsp.imdpune.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Cite IMD / Srivastava et al. climatological documentation as instructed by IMD Pune."
+      restrictions: "Commercial reproduction terms on dsp.imdpune.gov.in restrict non-permitted commercial redistribution; no automated API."
+      notes: "Raw binary format requires custom struct unpacking matching C/Fortran layout."
+
+    fields:
+      - source_field_name: "tmax"
+        canonical_field_name: "temperature_max_c"
+        description: "Daily gridded maximum temperature on 31 x 31 (1.0 deg) grid."
+        data_type: "float32"
+        unit: "C"
+        nullable: false
+        example_value: "UNVERIFIED"
+        availability_notes: "UNDEF missing value documented on page as 99.9."
+        transformation_notes: "Raw IEEE/binary sequential read required; note UNDEF 99.9 differs from rainfall UNDEF -999.0."
+      - source_field_name: "tmin"
+        canonical_field_name: "temperature_min_c"
+        description: "Daily gridded minimum temperature on 31 x 31 (1.0 deg) grid."
+        data_type: "float32"
+        unit: "C"
+        nullable: false
+        example_value: "UNVERIFIED"
+        availability_notes: "UNDEF missing value documented on page as 99.9."
+        transformation_notes: "Raw IEEE/binary sequential read required."
+
+    limitations:
+      - "Coarse 1.0 deg x 1.0 deg spatial grid (~111 km), half the linear meteorological resolution of NASA POWER (0.5 deg x 0.625 deg)."
+      - "Annual archive stops at 2025; 2026 requires per-day binary form scraping."
+      - "Raw .grd binary format only on audited Griddata pages; lacks Tmean, RH2M, WS2M, and solar radiation."
+      - "Different missing-value sentinel (99.9) compared to IMD gridded rainfall (-999.0)."
+
+    verified_at: "2026-12-07T23:24:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "nasa_power_daily"
+      compatibility_requirements: "Not compatible for direct drop-in replacement with NASA POWER 0.5 deg x 0.625 deg; post-hoc station/gridded cross-check only."
+      failure_behaviour: "Use primary nasa_power_daily temperature fields (T2M, T2M_MAX, T2M_MIN)."
+      notes: "Optional historical cross-check only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "WEB_FORM_AND_METADATA_INSPECTION"
+        reference_url: "https://www.imdpune.gov.in/cmpg/Griddata/Max_1_Bin.html"
+        retrieved_at: "2026-12-07T23:22:00+05:30"
+        verified_claims: "HTTP 200 HTML for Max_1_Bin.html, Min_1_Bin.html, Max1_Download.html, and Min1_Download.html confirming 1.0 x 1.0 deg (31x31 grid, 7.5N-37.5N, 67.5E-97.5E, C, UNDEF 99.9) binary .grd format and 1951-2025 annual dropdown (2026 absent)."
+        verification_method: "Bounded HTTP GET HTML inspection."
+        notes: "Binary .grd files not downloaded."
+
+  - source_id: "imd_realtime_api_and_dsp"
+    source_name: "IMD API Management Portal (api.imd.gov.in) & Data Service Portal (dsp.imdpune.gov.in)"
+    source_type: "WEATHER_OBSERVATION"
+    owner: "India Meteorological Department (IMD), Ministry of Earth Sciences, Government of India"
+    official_url: "https://api.imd.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://api.imd.gov.in/public/api_reference.html"
+      response_format: "api.imd.gov.in: JWT-protected JSON endpoints (real-time/24h/7-day forecast only); dsp.imdpune.gov.in: email-mediated requisition portal for historical station observations."
+      access_notes: "REJECTED for KCCPI historical ingestion. api.imd.gov.in exposes no historical multi-year time-series endpoints and returned HTTP 401 ('API key missing') without JWT registration. dsp.imdpune.gov.in requires manual registration/Certificate of Undertaking, fee payments via Bharatkosh for commercial users, and email-dispatched manual requests rather than an automated reproducible API."
+
+    authentication:
+      required: true
+      method: "api.imd.gov.in uses account registration + JWT API key; dsp.imdpune.gov.in uses enrolment approval with ID Card, Certificate of Undertaking, and Bharatkosh (NTRP) payment receipt upload."
+      credential_env_var: "UNVERIFIED"
+      registration_required: true
+      notes: "No account or paid requisition was initiated."
+
+    pagination:
+      supported: false
+      method: "Not applicable — api.imd.gov.in endpoints serve current/latest bulletins without historical date-range queries; dsp.imdpune.gov.in caps manual requests at ~10,00,000 records."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "NOT_APPLICABLE"
+      notes: "Verified across all 35 endpoints listed on api_reference.html."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "https://api.imd.gov.in/"
+      notes: "Authenticated portal access required to view API key quotas."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "api.imd.gov.in: real-time / last-24h / 5-7 day forecast / seasonal outlooks only; dsp.imdpune.gov.in: historical DRMS/surface station records upon paid/approved requisition."
+      observed_coverage: "Unauthenticated GET https://api.imd.gov.in/api/v1/districtrainfall returned HTTP 401; dsp.imdpune.gov.in Delivery Report shows manual request queue (e.g., 95 requests / 57 completed in Dec 2026 so far)."
+      geographic_coverage: "All India (api.imd.gov.in real-time stations/districts; dsp.imdpune.gov.in station list)."
+      commodity_coverage: "NOT_APPLICABLE"
+      historical_access_method: "Manual web requisition + email delivery (DSP only); none on api.imd.gov.in."
+      notes: "Neither sub-portal provides an open reproducible historical daily API for 2021-2026."
+
+    update_latency:
+      publication_frequency: "Real-time / Daily (api.imd.gov.in); On-request (dsp.imdpune.gov.in)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "DSP Delivery Report lists 1-46 min average processing after receipt of payment/certificates."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      temperature: "deg C (api.imd.gov.in current_wx)"
+      rainfall_24h: "mm (api.imd.gov.in current_wx / cityforecast)"
+
+    licence_terms:
+      licence_name: "IMD DSP Terms & Disclaimer"
+      licence_url: "https://dsp.imdpune.gov.in/"
+      terms_url: "https://dsp.imdpune.gov.in/home_categories.php"
+      automated_access_permitted: false
+      academic_use_permitted: "PARTIALLY_VERIFIED"
+      redistribution_permitted: false
+      attribution_requirements: "Category undertaking / IMD attribution required."
+      restrictions: "DSP explicitly states: 'Reproducing the material published in this website for commercial purpose is not permitted, unless and otherwise permission is obtained from the competent authority.' Fee structure: 100% charges for Commercial [C], 50% concession for Research/Educational [I], nil for Students [S] / Govt [G] / IMD [D] with institutional undertaking."
+      notes: "Fee and institutional paperwork barriers make DSP unsuitable for open reproducible automated pipelines."
+
+    fields:
+      - source_field_name: "Past_24_hrs_Rainfall"
+        canonical_field_name: "NOT_APPLICABLE"
+        description: "0830 IST previous day to 0830 IST current day city forecast rainfall field documented on api.imd.gov.in."
+        data_type: "numeric"
+        unit: "mm"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Real-time / short-horizon forecast API only; historical multi-year queries unavailable."
+        transformation_notes: "Do not use forecast fields as historical meteorological features."
+
+    limitations:
+      - "api.imd.gov.in is real-time / 7-day forecast only (no historical 2021-2026 archive API) and requires JWT key (HTTP 401 without token)."
+      - "dsp.imdpune.gov.in requires formal registration, institutional undertaking/ID upload, BharatKosh NTRP payment for commercial/non-student users, and manual email fulfillment."
+      - "Commercial redistribution prohibited without competent authority approval."
+
+    verified_at: "2026-12-07T23:18:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "nasa_power_daily"
+      compatibility_requirements: "Reject for KCCPI historical ingestion; use nasa_power_daily instead."
+      failure_behaviour: "Do not attempt unauthorized credential use or form automation against api.imd.gov.in or dsp.imdpune.gov.in."
+      notes: "Documented strictly for completeness of IMD evaluation."
+
+    verification_status: "REJECTED"
+
+    evidence:
+      - evidence_type: "API_AUTH_AND_DSP_POLICY_INSPECTION"
+        reference_url: "https://api.imd.gov.in/public/api_reference.html"
+        retrieved_at: "2026-12-07T23:16:00+05:30"
+        verified_claims: "HTTP 200 api_reference.html confirmed 35 real-time/forecast endpoints without multi-year date-range parameters; unauthenticated GET https://api.imd.gov.in/api/v1/districtrainfall returned HTTP 401 ('API key missing'); dsp.imdpune.gov.in/home_categories.php and home_paymentprocedure_indian.php confirmed enrolment documents, BharatKosh NTRP fee categories, and email-based delivery."
+        verification_method: "Bounded HTTP GET inspection and single unauthenticated endpoint check."
+        notes: "Strict TLS passed on both hosts."
+
+  - source_id: "central_des_crop_apy"
+    source_name: "Central DES Legacy Crops APY Web Portal (data.desagri.gov.in)"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Directorate of Economics and Statistics (DES), Department of Agriculture & Farmers Welfare, Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://data.desagri.gov.in/website/crops-apy-report-web"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://data.desagri.gov.in/website/crops-apy-report-web"
+      response_format: "UNVERIFIED (both HTTPS and HTTP requests timed out during Step 31 verification)."
+      access_notes: "Supplied starting URL timed out (25s HTTPS ConnectTimeout and 12s HTTP ConnectTimeout) despite NIC DNS resolution; Central DA&FW APY web reporting and APIs have transitioned to the Unified Portal for Agricultural Statistics (https://upag.gov.in/ and https://data.upag.gov.in/)."
+
+    authentication:
+      required: "UNVERIFIED"
+      method: "UNVERIFIED"
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: "UNVERIFIED"
+      notes: "Endpoint unreachable during Step 31 inspection."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "UNVERIFIED"
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "Endpoint unreachable."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Endpoint unreachable."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "UNAVAILABLE during Step 31 (ConnectTimeout on data.desagri.gov.in and desagri.gov.in on 2026-12-08)."
+      geographic_coverage: "UNVERIFIED"
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "Transitioned to upag_crop_apy (https://upag.gov.in/)."
+      notes: "Do not depend on data.desagri.gov.in for reproducible KCCPI acquisition."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Endpoint unreachable."
+
+    timezone: "Asia/Kolkata"
+
+    units: "UNVERIFIED"
+
+    licence_terms:
+      licence_name: "UNVERIFIED"
+      licence_url: "UNVERIFIED"
+      terms_url: "UNVERIFIED"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "UNVERIFIED"
+      restrictions: "Host unresponsive during Step 31 verification."
+      notes: "Refer to successor source upag_crop_apy."
+
+    fields: "UNVERIFIED"
+
+    limitations:
+      - "https://data.desagri.gov.in/website/crops-apy-report-web and https://desagri.gov.in/ timed out on both HTTPS and HTTP on 2026-12-08."
+      - "Central DA&FW APY services have transitioned to https://upag.gov.in/ and https://data.upag.gov.in/."
+
+    verified_at: "2026-12-08T22:59:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "upag_crop_apy"
+        - "karnataka_des_crop_apy"
+      compatibility_requirements: "OPTIONAL_SUPPORTING_DATASET for retrospective analysis only; core KCCPI price+weather forecasting remains independent."
+      failure_behaviour: "Proceed with upag_crop_apy (optional EDA export) and karnataka_des_crop_apy (reference PDFs); core forecasting never fails if absent."
+      notes: "No automated fallback into production forecasting features."
+
+    verification_status: "UNAVAILABLE"
+
+    evidence:
+      - evidence_type: "HTTP_AND_DNS_CONNECTION_CHECK"
+        reference_url: "https://data.desagri.gov.in/website/crops-apy-report-web"
+        retrieved_at: "2026-12-08T22:59:00+05:30"
+        verified_claims: "DNS resolved data.desagri.gov.in to 164.100.114.165 and desagri.gov.in to 164.100.114.118, but HTTPS GET (25s timeout) and HTTP GET (12s timeout) failed with ConnectTimeout."
+        verification_method: "Bounded socket DNS check and Python requests GET probes."
+        notes: "Transition to UPAg portal confirmed on upag.gov.in and data.upag.gov.in."
+
+  - source_id: "upag_crop_apy"
+    source_name: "UPAg (Unified Portal for Agricultural Statistics) — Area, Production & Yield & Horticulture Reports"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Department of Agriculture & Farmers Welfare (DA&FW), Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://upag.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://data.upag.gov.in/docs"
+      response_format: "Interactive React web dashboards on https://upag.gov.in/ with Excel export ('Download Excel'); OAuth2PasswordBearer JSON OpenAPI v1.0.0 documented on https://data.upag.gov.in/docs (/redoc, /api/v1/openapi.json)."
+      access_notes: "Role: OPTIONAL_SUPPORTING_DATASET (RETROSPECTIVE_EDA / DASHBOARD_CONTEXT only; EXCLUDED_PENDING_VERIFICATION for forecast features due to unverified historical district publication vintages). Unauthenticated calls to data.upag.gov.in returned HTTP 401 ('Not authenticated'); public web Excel export is visible in JS bundles (VISIBLE_NOT_TESTED — Chrome DevTools MCP unavailable on host)."
+
+    authentication:
+      required: false
+      method: "No login required to open public https://upag.gov.in/ web dashboards/reports; OAuth2 bearer login (POST /v1/upag/api-data-share/login with registered approved credentials) required on https://data.upag.gov.in/."
+      credential_env_var: "UNVERIFIED"
+      registration_required: false
+      notes: "Web portal export requires no credentials; API Data Share requires portal registration and approval ('Connect to UPAg' / 'Approve User'). Do not add API credentials to .env for optional EDA use."
+
+    pagination:
+      supported: true
+      method: "OpenAPI /sources/{source_name} schemas include integer limit and offset parameters; APYDistrictwiseRequest filters by state_id, season_id, uomkey, crop_year, district_keys, and crop_keys; web Excel exports filtered view."
+      page_size_parameter: "limit"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "ResponseSuccessModel returns totalRecords and data array."
+      notes: "Not tested end-to-end because data.upag.gov.in requires OAuth2 credentials."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "https://data.upag.gov.in/docs"
+      notes: "No explicit rate-limit quota exposed in openapi.json."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "Web UI i18n bundles define July-June agricultural crop years, Kharif/Rabi/Summer seasons, First/Second/Third/Fourth/Final Advance Estimates, District Area, Production & Yield (DISTRICT_WISE_FINAL_APY), and Horticulture reports."
+      observed_coverage: "Static React portal (upag.gov.in) HTTP 200 and OpenAPI spec (data.upag.gov.in/api/v1/openapi.json) HTTP 200 verified; live Karnataka district/year table population UNVERIFIED without OAuth2 login or browser JS execution."
+      geographic_coverage: "All India states and districts (filterable by state_id and district_keys in APYDistrictwiseRequest); JS bundle explicitly notes 'Advance Estimates covers only major states'."
+      commodity_coverage: "JS UI bundles reference Cotton (including cotton_bt / cotton_nonbt progress fields), Oilseeds, and Horticulture reports; exact Karnataka table spellings (e.g. Dry Chillies vs Red Chillies) remain UNVERIFIED pending export inspection."
+      historical_access_method: "Manual 'Download Excel' export on https://upag.gov.in/ or approved OAuth2 requests via POST /v1/upag/api-data-share/apy/districtwise."
+      notes: "District-level dated publication-vintage archives were not observed; historical APY tables appear as latest revised/final figures (LATEST_REVISED_VALUES_ONLY / PUBLICATION_DATES_UNVERIFIED)."
+
+    update_latency:
+      publication_frequency: "Seasonal / Annual (1st-3rd/4th Advance Estimates and Final Estimates per July-June crop year)"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "Per-row district publication timestamps were not observed in OpenAPI schemas or public web bundles; Advance Estimate stage codes exist but exact district archival history is UNVERIFIED."
+      notes: "Unsuitable as historical forecasting features until point-in-time vintage reproducibility is proven."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      area: "Hectares / Thousand Hectares (exact UOM selectable via uomkey / crop unit rules)"
+      production: "Tonnes / Lakh Tonnes; Cotton in Bales / Lakh Bales (1 Bale = 170 kg lint)"
+      yield: "Kg/Ha (verified in UPAg JS labels 'Yield (kg/ha)')"
+
+    licence_terms:
+      licence_name: "UPAg Copyright Policy & Terms of Use (DA&FW / DAD-IT)"
+      licence_url: "https://upag.gov.in/"
+      terms_url: "https://upag.gov.in/"
+      automated_access_permitted: "PARTIALLY_VERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "PARTIALLY_VERIFIED"
+      attribution_requirements: "Prominent source acknowledgement required; Copyright Policy states material may be reproduced free of charge after taking proper permission by email, accurately and not in a misleading context."
+      restrictions: "Third-party copyrighted content requires separate permission; framing prohibited; unauthorised data modification prohibited under Indian IT Act (2000)."
+      notes: "Official Open API exists for approved registered users on data.upag.gov.in; web scraping/reverse-engineering of internal frontend APIs is not authorised."
+
+    fields:
+      - source_field_name: "crop_year"
+        canonical_field_name: "agricultural_year"
+        description: "July-to-June agricultural crop year."
+        data_type: "integer"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Mandatory filter in APYDistrictwiseRequest (integer crop_year)."
+        transformation_notes: "Never map an entire July-June agricultural year onto Jan 1 or back-fill before estimate release date."
+      - source_field_name: "season_id"
+        canonical_field_name: "season"
+        description: "Agricultural season identifier (e.g., Kharif, Rabi, Summer, Whole Year)."
+        data_type: "integer"
+        unit: "NOT_APPLICABLE"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Mandatory filter in APYDistrictwiseRequest."
+        transformation_notes: "Never sum Total/Whole Year aggregates together with constituent Kharif/Rabi/Summer rows."
+      - source_field_name: "Area"
+        canonical_field_name: "area_hectares"
+        description: "Crop area harvested / cultivated as described on UPAg Crop Estimation portal."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Original unit depends on selected UOM; normalize to hectares only after verifying exported column header."
+        transformation_notes: "Distinguish area harvested from progressive sown area."
+      - source_field_name: "Production"
+        canonical_field_name: "production_tonnes"
+        description: "Estimated crop production (Cotton reported in bales of 170 kg lint; Groundnut and Chillies in tonnes/lakh tonnes)."
+        data_type: "numeric"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Do not equate Cotton 170 kg lint bales directly with seed cotton (kapas) mandi weight without a verified ginning ratio."
+        transformation_notes: "Preserve original bales/tonnes unit alongside any derived conversion."
+      - source_field_name: "Yield"
+        canonical_field_name: "yield_kg_per_hectare"
+        description: "Crop productivity per unit area."
+        data_type: "numeric"
+        unit: "Kg/Ha"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "Observed UI label 'Yield (kg/ha)'."
+        transformation_notes: "Cross-check Yield against Production/Area noting Cotton 170 kg lint bale convention."
+
+    limitations:
+      - "OAuth2 API on https://data.upag.gov.in/ returned HTTP 401 ('Not authenticated') without registered credentials."
+      - "Web SPA https://upag.gov.in/ requires interactive browser JS execution; Download Excel button was observed in source code (VISIBLE_NOT_TESTED) because Chrome DevTools MCP is unavailable on this host."
+      - "District-level historical publication vintages and release timestamps are UNVERIFIED — cannot establish point-in-time feature eligibility."
+      - "Exact exported CSV/XLSX column schema, Karnataka Dry Chillies label, and Cotton lint vs kapas basis inside district tables remain UNVERIFIED without a downloaded sample."
+
+    verified_at: "2026-12-08T23:03:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "karnataka_des_crop_apy"
+      compatibility_requirements: "OPTIONAL_SUPPORTING_DATASET for retrospective EDA only; annual agricultural statistics are never required by core price+weather forecasting."
+      failure_behaviour: "Proceed with price, arrival, and NASA POWER weather pipelines if UPAg export or API access is unavailable."
+      notes: "Do not silently substitute into forecasting features."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "OPENAPI_SPEC_AND_AUTH_PROBE"
+        reference_url: "https://data.upag.gov.in/api/v1/openapi.json"
+        retrieved_at: "2026-12-08T23:00:00+05:30"
+        verified_claims: "HTTP 200 OpenAPI v1.0.0 schema ('UPAg API Data Share') confirming OAuth2PasswordBearer security, /apy/districtwise, /apy/statewise, /apy/districtwise/filter, /crop/production, and /crop/master; 4 unauthenticated endpoint probes returned HTTP 401 ('Not authenticated')."
+        verification_method: "Bounded HTTP GET/POST verification via Python requests with strict TLS."
+        notes: "No credentials created or used."
+      - evidence_type: "PORTAL_JS_BUNDLE_INSPECTION"
+        reference_url: "https://upag.gov.in/"
+        retrieved_at: "2026-12-08T23:02:00+05:30"
+        verified_claims: "HTTP 200 HTML + main-8a4185f0.3aa8328f.js i18n dictionary confirming 'Download Excel', 'District Area, Production & Yield', July-June crop year definition, First/Second/Third/Fourth/Final Advance Estimates stages, 'Yield (kg/ha)', Bales/Lakh Tonnes UOMs, 'Advance Estimates covers only major states', Copyright Policy (permission by email + attribution), and 'Connect to UPAg' registration workflow."
+        verification_method: "Static HTTP GET inspection of served JS bundles without calling internal frontend endpoints."
+        notes: "Live browser export testing blocked by Node v20.18.0 < 20.19.0 for Chrome DevTools MCP."
+
+  - source_id: "karnataka_des_crop_apy"
+    source_name: "Karnataka DES Fully Revised Estimates of Principal Crops, TRS/ICS, Hobli Yield & Economic Survey PDFs"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Directorate of Economics and Statistics (DES), Government of Karnataka"
+    official_url: "https://des.karnataka.gov.in/29/reports/en"
+
+    access_method:
+      type: "FILE_DOWNLOAD"
+      endpoint_url: "https://des.karnataka.gov.in/29/reports/en"
+      response_format: "Static English PDF reports downloadable via HTTP GET without login (no CSV, XLSX, or REST API)."
+      access_notes: "Role: OPTIONAL_SUPPORTING_DATASET (RETROSPECTIVE_EDA / authoritative Karnataka state cross-check reference; EXCLUDED_PENDING_VERIFICATION for point-in-time forecasting). Publishes Fully Revised Estimates (FRE) of Principal Crops continuously from 1980-81 through 2023-24 (44 PDFs), Timely Reporting Scheme (TRS) 2017-18..2024-25, ICS 2019-20..2024-25, Hobli Average Yield (/31/reports/en), Karnataka at a Glance (/32/reports/en), and Economic Survey (/48/economics-survey/en)."
+
+    authentication:
+      required: false
+      method: "No authentication or login required on public PDF report tables."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "All audited report links are open HTTP/HTTPS downloads."
+
+    pagination:
+      supported: false
+      method: "One HTML table listing annual report PDFs on /29/reports/en."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single PDF download per agricultural year."
+      notes: "Manual inspection/extraction required because files are formatted PDFs."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard static portal file serving."
+
+    historical_availability:
+      earliest_available_date: "1980-07-01"
+      latest_available_date: "2024-06-30"
+      documented_coverage: "Fully Revised Estimates (FRE) listed annually from 1980-81 to 2023-24 on /29/reports/en; TRS and ICS area/crop-estimation methodological reports cover up to 2024-25; Economic Survey up to 2025-26 on /48/economics-survey/en."
+      observed_coverage: "Verified HTTP 200 HTML listing all 44 FRE rows (1980-81..2023-24) and verified HTTP 200 PDF HEAD metadata for 2022-23 FRE (4,375,924 B, Last-Modified Mon, 26 Feb 2024), 2023-24 FRE (3,479,370 B, Last-Modified Thu, 13 Nov 2025), 2024-25 TRS (4,976,690 B, Last-Modified Tue, 01 Dec 2026), KAG 2023-24 (76 MB), and Economic Survey 2025-26 (15.1 MB). Full PDF tables were not downloaded/parsed in Step 31."
+      geographic_coverage: "Karnataka State and Karnataka Districts (plus Hobli/GP yield PDFs under /31/reports/en)."
+      commodity_coverage: "Principal crops in Karnataka; exact inclusion/spelling of Cotton (lint vs kapas), Groundnut, and Dry Chillies inside 2021-24 FRE PDFs requires optional PDF inspection."
+      historical_access_method: "Direct PDF URL download from https://des.karnataka.gov.in/29/reports/en."
+      notes: "2024-25 and 2025-26 FRE PDFs are not yet published on /29/reports/en as of 2026-12-08, confirming substantial publication lag (~16 months after June end of crop year)."
+
+    update_latency:
+      publication_frequency: "Annual"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "~16 months post-crop-year observed for 2023-24 FRE PDF (server Last-Modified: Thu, 13 Nov 2025 GMT for crop year ending June 2024); 2024-25 TRS area report Last-Modified: Tue, 01 Dec 2026."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "Server Last-Modified header provides file upload timestamp only, not guaranteed original gazette/press release timestamp; only Fully Revised Estimates (FRE) are archived per year (no Advance Estimate historical vintages)."
+      notes: "Explicit proof that annual FRE statistics arrive long after weekly market horizons and cannot be assigned to earlier weeks."
+
+    timezone: "Asia/Kolkata"
+
+    units: "UNVERIFIED"
+
+    licence_terms:
+      licence_name: "Karnataka DES Website Policies (UNVERIFIED — HTTP 500/404 on footer policy endpoints)"
+      licence_url: "UNVERIFIED"
+      terms_url: "https://des.karnataka.gov.in/info/Terms+&+Conditions/en"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "PARTIALLY_VERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Cite Directorate of Economics and Statistics, Government of Karnataka."
+      restrictions: "Footer routes /info/Copyright+Policy/en and /info/Terms+&+Conditions/en returned HTTP 500 and CMS PDF policy links returned HTTP 404 during Step 31 inspection."
+      notes: "Treat redistribution terms as UNVERIFIED; keep raw PDFs local and never commit to Git."
+
+    fields:
+      - source_field_name: "Fully Revised Estimates (PDF tables)"
+        canonical_field_name: "UNVERIFIED"
+        description: "District-wise area, production, and yield tables in annual Karnataka DES PDF publications."
+        data_type: "string"
+        unit: "UNVERIFIED"
+        nullable: "UNVERIFIED"
+        example_value: "UNVERIFIED"
+        availability_notes: "PDF-only; automated PDF extraction is not in KCCPI's core dependency stack."
+        transformation_notes: "Manual inspection or future optional PDF extraction only; retain strictly for retrospective EDA / ground-truth validation."
+
+    limitations:
+      - "PDF-only format (1-76 MB reports); no machine-readable CSV, XLSX, or REST API."
+      - "Fully Revised Estimates (FRE) lag ~16+ months after agricultural year end (latest FRE is 2023-24; 2024-25 and 2025-26 FRE absent on 2026-12-08)."
+      - "No historical Advance Estimate vintages published on /29/reports/en (LATEST_REVISED_VALUES_ONLY)."
+      - "Website Copyright/Terms pages returned HTTP 500 / 404 during verification."
+
+    verified_at: "2026-12-08T23:05:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "upag_crop_apy"
+      compatibility_requirements: "OPTIONAL_SUPPORTING_DATASET for retrospective verification only."
+      failure_behaviour: "Proceed cleanly without Karnataka DES PDFs; core KCCPI forecasting pipeline does not depend on annual crop statistics."
+      notes: "Useful reference for checking Karnataka district reorganisations (e.g., Vijayanagara split) and FRE reconciliation."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_REPORT_TABLE_AND_HEAD_CHECK"
+        reference_url: "https://des.karnataka.gov.in/29/reports/en"
+        retrieved_at: "2026-12-08T23:05:00+05:30"
+        verified_claims: "HTTP 200 listing Fully Revised Estimates PDFs 1980-81..2023-24, TRS 2017-18..2024-25, ICS 2019-20..2024-25, plus Hobli yield (/31/reports/en) and Economic Survey (/48/economics-survey/en); HEAD checks confirmed 2022-23 FRE (4.38 MB, Last-Modified 2024-02-26), 2023-24 FRE (3.48 MB, Last-Modified 2025-11-13), 2024-25 TRS (4.98 MB, Last-Modified 2026-12-01), and Economic Survey 2025-26 (15.1 MB, Last-Modified 2026-03-10)."
+        verification_method: "Bounded HTTP GET HTML inspection and HTTP HEAD requests without bulk PDF downloads."
+        notes: "Policy routes returned HTTP 500/404."
+
+  - source_id: "official_crop_production_estimates"
+    source_name: "DA&FW / PIB National Advance & Final Crop Production Releases & Horticulture Estimates"
+    source_type: "AGRICULTURAL_STATISTICS"
+    owner: "Department of Agriculture & Farmers Welfare (DA&FW) & Press Information Bureau (PIB), Government of India"
+    official_url: "https://www.pib.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://www.pib.gov.in/PressReleasePage.aspx"
+      response_format: "Timestamped HTML Press Releases on pib.gov.in (national Advance/Final production estimates) and linked DA&FW Horticulture Excel workbooks (.xls via agriwelfare.gov.in)."
+      access_notes: "Role: CROSS_CHECK_ONLY (verifies national publication timestamps, estimate stages, Cotton 170 kg lint bale convention, and seasonality; NOT suitable as Karnataka district-level APY dataset because PIB releases aggregate All-India totals and exclude Dry Chillies from major-crop Advance Estimates)."
+
+    authentication:
+      required: false
+      method: "No authentication required on public PIB press releases."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Signed cloud-storage URLs for DA&FW .xls files expire quickly and must be accessed via permanent DA&FW web pages."
+
+    pagination:
+      supported: false
+      method: "Individual PRID release URLs per estimation milestone."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single release document per milestone."
+      notes: "Manual release lookup."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard public government press portal."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "2026-11-26"
+      documented_coverage: "Inspected dated PIB releases for 2024-25 1st AE Kharif (2024-11-05), 2025-26 1st AE Kharif (2025-11-26), 2025-26 2nd AE Kharif+Rabi (2026-03-10), and 2025-26 Final + 2026-27 1st AE Kharif (2026-11-26), plus Horticulture Final Estimates 2024-25 (.xls) and 2025-26 3rd AE (Nov 2026)."
+      observed_coverage: "4 PIB press releases verified HTTP 200 with exact IST timestamps; PRID 2342093 confirms Cotton 280.06 lakh bales (170 kg each) and Groundnut 131.71 lakh tonnes for 2025-26 Final."
+      geographic_coverage: "All-India national totals in PIB press releases (not Karnataka district-level APY breakdowns)."
+      commodity_coverage: "Cotton (lint in bales of 170 kg each) and Groundnut (in LMT / million tonnes) in principal-crop Advance Estimates; Dry Chillies is tracked separately under DA&FW Horticulture Statistics Division ('Red Chillies (Dried)')."
+      historical_access_method: "Individual PRID press releases on pib.gov.in; no bulk API."
+      notes: "Proves real publication cadence lags crop harvest/sowing significantly (e.g., 1st Kharif AE released in Nov; 2nd AE in Mar; Final in Nov of following year)."
+
+    update_latency:
+      publication_frequency: "Milestone-based (1st, 2nd, 3rd Advance Estimates + Final Estimates per July-June agricultural year)"
+      documented_latency: "1st AE (Kharif) ~Nov; 2nd AE (Kharif+Rabi) ~Mar; 3rd AE ~May; Final ~Nov of following year (approx. +5 to +17 months relative to season start)."
+      observed_latency: "Verified directly from PIB timestamps: 2024-25 1st AE on 2024-11-05; 2025-26 1st AE on 2025-11-26; 2025-26 2nd AE on 2026-03-10; 2025-26 Final on 2026-11-26."
+      publication_timestamp_available: true
+      revision_history_available: "PARTIALLY_VERIFIED"
+      availability_timestamp_basis: "Exact IST release timestamps ('Posted On: DD MMM YYYY HH:MM PM by PIB Delhi') apply to national PIB press releases, NOT district-level Karnataka tables."
+      notes: "Demonstrates that national-only release timestamps cannot substitute for missing district-level publication vintages."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      cotton_production: "Lakh Bales / Million Bales (1 Bale = 170 kg lint)"
+      groundnut_production: "Lakh Metric Tonnes (LMT) / Million Tonnes"
+      horticulture_chillies: "Thousand Tonnes / Lakh Tonnes (separate Horticulture estimates)"
+
+    licence_terms:
+      licence_name: "PIB / Government of India Press Information Notice"
+      licence_url: "https://www.pib.gov.in/"
+      terms_url: "https://www.pib.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "PARTIALLY_VERIFIED"
+      attribution_requirements: "Attribute Press Information Bureau / Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "National aggregate press bulletins; not a structured multi-district dataset."
+      notes: "Used solely for publication timing verification and unit governance."
+
+    fields:
+      - source_field_name: "Cotton"
+        canonical_field_name: "NOT_APPLICABLE"
+        description: "National lint production in lakh bales (each weighing 170 kg)."
+        data_type: "numeric"
+        unit: "Lakh Bales (170 kg each)"
+        nullable: false
+        example_value: "280.06"
+        availability_notes: "All-India aggregate (2025-26 Final, PRID 2342093); not district-level."
+        transformation_notes: "National totals must never be used as Karnataka mandi supply."
+      - source_field_name: "Groundnut"
+        canonical_field_name: "NOT_APPLICABLE"
+        description: "National groundnut production in lakh tonnes."
+        data_type: "numeric"
+        unit: "Lakh Tonnes"
+        nullable: false
+        example_value: "131.71"
+        availability_notes: "All-India aggregate (2025-26 Final, PRID 2342093)."
+        transformation_notes: "National totals only."
+
+    limitations:
+      - "Reports All-India national aggregates, not Karnataka state/district APY tables."
+      - "Principal-crop Advance Estimates cover Cotton and Groundnut but exclude Dry Chillies (covered separately by Horticulture division)."
+      - "Unstructured HTML press releases rather than a programmatic API."
+
+    verified_at: "2026-12-08T23:04:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "upag_crop_apy"
+        - "karnataka_des_crop_apy"
+      compatibility_requirements: "Timeline & unit verification reference only; not a district forecasting source."
+      failure_behaviour: "Omit without affecting KCCPI forecasting pipelines."
+      notes: "Valuable governance proof of official cotton bale weight (170 kg lint) and seasonal estimate lag."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "OFFICIAL_PRESS_RELEASE_TIMESTAMP_CHECK"
+        reference_url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342093"
+        retrieved_at: "2026-12-08T23:03:00+05:30"
+        verified_claims: "HTTP 200 PIB releases PRID 2070834 (2024-11-05 15:34 IST), 2194726 (2025-11-26 16:35 IST), 2237560 (2026-03-10 16:19 IST), and 2342093 (2026-11-26 17:52 IST) confirming Advance/Final release cadence, July-June crop year, Cotton 170 kg lint bale convention, Groundnut LMT, and absence of Dry Chillies from principal-crop AE."
+        verification_method: "Bounded HTTP GET inspection via Python requests."
+        notes: "Also verified Horticulture Final Estimates 2024_25_Final_Estimates.xls redirect (HTTP 200) via agriwelfare.gov.in."
+
+  # Sources audited during Step 32 (2026-12-09 IST):
+  - source_id: "pib_msp_announcements"
+    source_name: "Press Information Bureau (PIB) — Cabinet-Approved Minimum Support Price (MSP) Announcements"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "Press Information Bureau (PIB), Ministry of Information and Broadcasting & Cabinet Committee on Economic Affairs (CCEA) / Department of Agriculture & Farmers Welfare (DA&FW), Government of India"
+    official_url: "https://www.pib.gov.in/"
+
+    access_method:
+      type: "FILE_DOWNLOAD"
+      endpoint_url: "https://www.pib.gov.in/PressReleasePage.aspx"
+      response_format: "Static HTML press release pages (query parameter PRID, e.g. ?PRID=2260618&lang=1) containing approved MSP tables, cost of production, margin over cost, and Posted On IST timestamps."
+      access_notes: "Selected PRIMARY_APPROVED_MSP_SOURCE and PRIMARY_ANNOUNCEMENT_DATE_SOURCE for KCCPI optional MSP supporting features (Step 32). Individual PRID HTML pages are openly accessible via HTTP GET without login or API key; low-frequency announcements (~1 Kharif release and ~1 Rabi release per marketing season) make curated reproducible extraction from archived raw HTML pages practical without fragile web scraping."
+
+    authentication:
+      required: false
+      method: "No authentication, registration, or API key required for public PIB press releases."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Do not add any MSP API key to .env or settings.py."
+
+    pagination:
+      supported: false
+      method: "One press release HTML page per PRID announcement."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single announcement document per PRID."
+      notes: "Historical archives are browsable via /allRel.aspx and https://archive.pib.gov.in/archive2/erelease.aspx."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard public government press portal; bounded retrieval of ~1 release/season requires negligible request volume."
+
+    historical_availability:
+      earliest_available_date: "2020-06-01"
+      latest_available_date: "2026-05-13"
+      documented_coverage: "PIB archive links cover 1947-2001, 2002-2003, and 2004 onwards (archive.pib.gov.in + pib.gov.in)."
+      observed_coverage: "Verified HTTP 200 across all 7 consecutive Kharif Marketing Season (KMS) Cabinet MSP releases spanning KCCPI's full 5-year price window (2021-12-07..2026-12-06) plus preceding season: KMS 2020-21 (PRID=1628348, 2020-06-01 17:47 IST), KMS 2021-22 (PRID=1725612, 2021-06-09 15:45 IST), KMS 2022-23 (PRID=1832174, 2022-06-08 16:52 IST), KMS 2023-24 (PRID=1930443, 2023-06-07 14:59 IST), KMS 2024-25 (PRID=2026697, 2024-06-19 19:55 IST), KMS 2025-26 (PRID=2131983, 2025-05-28 15:10 IST), and KMS 2026-27 (PRID=2260618, 2026-05-13 15:25 IST)."
+      geographic_coverage: "All India (national CCEA-approved MSP policy)."
+      commodity_coverage: "Covers 14 mandated Kharif crops including Groundnut, Cotton (Medium Staple), and Cotton (Long Staple) in verified Kharif releases (plus 6 Rabi crops in separate Rabi releases). Dry Chillies is absent because chilli has no central MSP."
+      historical_access_method: "Direct HTTP GET by verified PRID on https://www.pib.gov.in/PressReleasePage.aspx?PRID=<id>&lang=1."
+      notes: "Note that omitting lang=1 or session cookies may redirect some PRIDs with &lang=2&reg=48; verified English text was retrieved directly for all 7 listed PRIDs."
+
+    update_latency:
+      publication_frequency: "Seasonal / Annual (typically May-June for Kharif crops; September-October for Rabi crops)"
+      documented_latency: "Published by PIB Delhi on the date of Cabinet/CCEA approval."
+      observed_latency: "Same-day publication timestamps verified on all 7 KMS releases ('Posted On: DD MMM YYYY H:MM PM by PIB Delhi')."
+      publication_timestamp_available: true
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "Exact minute-level IST publication timestamp ('Posted On: ... by PIB Delhi') is recorded directly in every inspected HTML release, enabling strict point-in-time availability enforcement (available_at <= forecast_as_of) once ingested."
+      notes: "Explicit marketing-season effective_from / effective_to calendar dates are NOT printed in PIB CCEA releases and remain UNVERIFIED from PIB alone; do not treat announcement date as effective_from."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      msp_value: "Rs. per quintal (INR/quintal)"
+      cost_of_production: "Rs. per quintal (INR/quintal)"
+
+    licence_terms:
+      licence_name: "PIB Copyright Policy & Terms and Conditions"
+      licence_url: "https://www.pib.gov.in/content/102_2_Copyright-Policy.aspx"
+      terms_url: "https://www.pib.gov.in/content/101_2_Terms-and-Conditions.aspx"
+      automated_access_permitted: "PARTIALLY_VERIFIED"
+      academic_use_permitted: true
+      redistribution_permitted: "Material featured on pib.gov.in may be reproduced free of charge with no prior approval required, provided it is reproduced accurately, not in a derogatory or misleading context, and the source is prominently acknowledged (third-party material excluded)."
+      attribution_requirements: "Prominently acknowledge Press Information Bureau (PIB) / Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "Terms & Conditions state content should not be construed as a statement of law or used for legal purposes; third-party material excluded."
+      notes: "Copyright Policy and Terms & Conditions pages verified HTTP 200 on 2026-12-09."
+
+    fields:
+      - source_field_name: "Crops"
+        canonical_field_name: "source_commodity_name"
+        description: "Official crop and benchmark grade label in Cabinet MSP table (e.g., Groundnut, Cotton (Medium Staple), Cotton (Long Staple))."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Cotton (Medium Staple)"
+        availability_notes: "Verified across all 7 KMS releases 2020-21 to 2026-27."
+        transformation_notes: "Keep Cotton staple classes separate; map Groundnut to groundnut-in-shell only after verifying form compatibility."
+      - source_field_name: "MSP <YYYY-YY>"
+        canonical_field_name: "msp_inr_per_quintal"
+        description: "CCEA-approved Minimum Support Price for the specified Marketing Season."
+        data_type: "numeric"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7517"
+        availability_notes: "Units verified verbatim as 'Rs. per quintal' / '₹ per quintal'."
+        transformation_notes: "Preserve original approved integer/numeric value alongside marketing_season."
+      - source_field_name: "Posted On"
+        canonical_field_name: "published_at"
+        description: "Official PIB Delhi publication date and IST timestamp."
+        data_type: "datetime"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "2026-05-13T15:25:00+05:30"
+        availability_notes: "Verified verbatim (e.g. '13 MAY 2026 3:25PM by PIB Delhi')."
+        transformation_notes: "Parse as timezone-aware Asia/Kolkata timestamp for point-in-time availability."
+      - source_field_name: "Marketing Season"
+        canonical_field_name: "marketing_season"
+        description: "Target agricultural marketing season stated in headline/table (e.g., KMS 2026-27)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "KMS 2026-27"
+        availability_notes: "Always distinct from announcement_date (usually announced May-June prior to Kharif harvest)."
+        transformation_notes: "Never confuse marketing_season with announcement_date or invent effective_from/effective_to without official order verification."
+
+    limitations:
+      - "Unstructured HTML press releases rather than a single machine-readable JSON/CSV API; requires bounded HTML extraction and cross-check."
+      - "Cotton CCEA releases list only the two basic benchmark grades (Medium Staple 24.5-25.5 mm and Long Staple 29.5-30.5 mm), omitting the 13 additional Cotton staple sub-varieties (such as Jayadhar and DCH-32 grown in Karnataka) notified by the Office of the Textile Commissioner / CCI."
+      - "Explicit calendar effective_from and effective_to dates for each Kharif Marketing Season are not printed inside the CCEA press releases."
+      - "Historical corrigenda or post-release revisions, if any occur in other seasons, require checking PIB release search by season."
+
+    verified_at: "2026-12-09T09:19:15+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "cacp_price_policy_reports"
+      compatibility_requirements: "CACP /json.json (fixed_price) matches PIB approved MSP values for 2020-21..2026-27 Groundnut and Cotton, but CACP lacks announcement dates and cannot serve as a point-in-time announcement-date fallback."
+      failure_behaviour: "MSP is an optional supporting feature; if an announcement cannot be verified with available_at <= forecast_as_of, leave MSP features null without blocking core price/weather forecasting."
+      notes: "Never backfill missing announcement dates from CACP summary tables."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "OFFICIAL_PRESS_RELEASE_VERIFICATION"
+        reference_url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2260618&lang=1"
+        retrieved_at: "2026-12-09T09:13:30+05:30"
+        verified_claims: "HTTP 200 across 7 consecutive KMS Kharif MSP releases: PRID=1628348 (2020-06-01 17:47 IST, Groundnut 5275, Cotton Med 5515, Long 5825), PRID=1725612 (2021-06-09 15:45 IST, 5550/5726/6025), PRID=1832174 (2022-06-08 16:52 IST, 5850/6080/6380), PRID=1930443 (2023-06-07 14:59 IST, 6377/6620/7020), PRID=2026697 (2024-06-19 19:55 IST, 6783/7121/7521), PRID=2131983 (2025-05-28 15:10 IST, 7263/7710/8110), and PRID=2260618 (2026-05-13 15:25 IST, 7517/8267/8667) in Rs. per quintal."
+        verification_method: "Bounded HTTP GET requests via Python requests with strict TLS."
+        notes: "Earlier search-returned PRIDs 1725203, 1725611, 1832409, 1930777, 2125893, and 2245123 were directly tested and proved to be unrelated releases, demonstrating mandatory direct URL verification."
+      - evidence_type: "POLICY_PAGE_INSPECTION"
+        reference_url: "https://www.pib.gov.in/content/102_2_Copyright-Policy.aspx"
+        retrieved_at: "2026-12-09T09:17:33+05:30"
+        verified_claims: "HTTP 200 Copyright Policy and Terms & Conditions permitting free accurate reproduction with prominent source attribution."
+        verification_method: "Bounded HTTP GET inspection."
+        notes: "Old paths WebsitePolicy.aspx and Disclaimer.aspx returned HTTP 404."
+
+  - source_id: "cacp_price_policy_reports"
+    source_name: "CACP Crop and Year-wise MSP Table (json.json) & Price Policy Reports"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "Commission for Agricultural Costs and Prices (CACP), Department of Agriculture & Farmers Welfare, Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://cacp.da.gov.in/Home/MSP"
+
+    access_method:
+      type: "FILE_DOWNLOAD"
+      endpoint_url: "https://cacp.da.gov.in/json.json"
+      response_format: "Static JSON array (/json.json, 60,938 bytes) backing the HTML table on /Home/MSP, plus annual Price Policy Report PDFs on /Home/kharifreports and /Home/rabireports and cost methodology PDF /document/cost_concepts.pdf."
+      access_notes: "Selected STRUCTURED_HISTORICAL_MSP_SOURCE (for retrospective reconciliation and distinguishing reco_price vs fixed_price) and COMMODITY_DEFINITION_SOURCE. Note: legacy domains cacp.dacnet.nic.in and cacp.gov.in failed DNS resolution; active official portal is https://cacp.da.gov.in/. /json.json lacks announcement dates and cannot establish point-in-time availability alone."
+
+    authentication:
+      required: false
+      method: "No authentication or API key required for public CACP portal pages, /json.json, or PDF reports."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "No credential configuration needed."
+
+    pagination:
+      supported: false
+      method: "Single 60,938-byte static JSON file returns all 504 crop-year records (2010-11 to 2027-28)."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Complete dataset returned in single HTTP GET."
+      notes: "Also includes client-side Table2Excel / fnExcelReport HTML table export on /Home/MSP."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Static file hosting; one bounded fetch per update cycle suffices."
+
+    historical_availability:
+      earliest_available_date: "2010-07-01"
+      latest_available_date: "2027-06-30"
+      documented_coverage: "HTML header spans crop years 2010-11 through 2027-28 ('Updated on 30.09.2026'); Kharif Price Policy Reports span 2004-05..2026-27 (plus archived reports back to 1982-83)."
+      observed_coverage: "Inspected complete 504-row /json.json (18 years 2010..2027 x 28 commodities across Kharif Crops, Rabi Crops, Commercial Crops). Groundnut, Medium Staple Cotton, and Long Staple Cotton are populated continuously from 2010 through 2026 (2027 is '-' because Kharif 2027-28 is not yet decided). Zero chilli rows exist."
+      geographic_coverage: "All India (national CACP recommended and GoI fixed MSP)."
+      commodity_coverage: "28 entries covering 22 mandated MSP crops + Sugarcane FRP + Soyabean Black (including Groundnut, Medium Staple Cotton, Long Staple Cotton; excluding Dry Chilli)."
+      historical_access_method: "Direct HTTP GET of https://cacp.da.gov.in/json.json and PDF links on /Home/kharifreports."
+      notes: "In /json.json, financialyear=2024 denotes crop/marketing season 2024-25; 46 rows across 2010-2018 show reco_price != fixed_price (e.g. Groundnut 2016: reco 4120 vs fixed 4220; 2017: reco 4250 vs fixed 4450), proving CACP recommendations and GoI fixed MSP must remain separate."
+
+    update_latency:
+      publication_frequency: "Seasonal / Periodic table updates"
+      documented_latency: "Header states '(₹/qtl) Updated on 30.09.2026' (matching Rabi 2027-28 approval date)."
+      observed_latency: "Server Last-Modified on /json.json returned Wed, 09 Dec 2026 03:44:43 GMT (dynamic/current server timestamp, NOT historical announcement date)."
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "NO per-record announcement_date, published_at, or effective date exists in /json.json; therefore /json.json alone is NOT point-in-time-safe for forecasting and requires PIB announcement dates."
+      notes: "Kharif Price Policy Reports are submitted before Cabinet approval and published as PDFs (e.g. 2026-27 PDF 56.5 MB)."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      reco_price: "INR/quintal (page header: '(₹/qtl)')"
+      fixed_price: "INR/quintal (page header: '(₹/qtl)')"
+
+    licence_terms:
+      licence_name: "CACP Website Policies (Copyright Policy & Terms and Conditions)"
+      licence_url: "https://cacp.da.gov.in/Home/Privacy"
+      terms_url: "https://cacp.da.gov.in/Home/TermsandConditions"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "PARTIALLY_VERIFIED"
+      redistribution_permitted: "Website Policies state material may be reproduced free of charge 'after taking proper permission by sending a mail to us', reproduced accurately, not in derogatory/misleading context, and with prominent source acknowledgement (third-party material excluded)."
+      attribution_requirements: "Prominently acknowledge Commission for Agricultural Costs and Prices (CACP), DA&FW, Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "Copyright Policy explicitly notes prior email permission for reproduction; Terms & Conditions advise users to verify information with relevant Government departments and disclaim legal use."
+      notes: "Keep raw CACP JSON/PDF files strictly local under data/raw/msp/ and never commit to Git."
+
+    fields:
+      - source_field_name: "seasonname"
+        canonical_field_name: "crop_season"
+        description: "Agricultural season group ('Kharif Crops', 'Rabi Crops', 'Commercial Crops')."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Kharif Crops"
+        availability_notes: "Present in all 504 rows of /json.json."
+        transformation_notes: "Distinguish Kharif Crops from Rabi and Commercial Crops."
+      - source_field_name: "commodityname"
+        canonical_field_name: "source_commodity_name"
+        description: "Commodity and benchmark grade name (e.g., 'Groundnut', 'Medium Staple Cotton', 'Long Staple Cotton')."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Medium Staple Cotton"
+        availability_notes: "Footnotes n & o on /Home/MSP define Medium Staple (24.5-25.5 mm, mic 4.3-5.1) and Long Staple (29.5-30.5 mm, mic 3.5-4.3)."
+        transformation_notes: "Keep Medium Staple and Long Staple separate; never average."
+      - source_field_name: "financialyear"
+        canonical_field_name: "marketing_season"
+        description: "Integer start year of the crop/marketing season (e.g. 2024 denotes 2024-25)."
+        data_type: "integer"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "2024"
+        availability_notes: "Rendered as '2024-25' in /Home/MSP HTML header."
+        transformation_notes: "Format canonically as 'YYYY-(YY+1)'; never map directly to Jan 1 or Apr 1 as an availability date."
+      - source_field_name: "reco_price"
+        canonical_field_name: "UNVERIFIED"
+        description: "CACP-recommended MSP/FRP (string numeric or '-' when unavailable)."
+        data_type: "string"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7121"
+        availability_notes: "45 rows contain '-'; 46 rows (2010-2018) differ from fixed_price."
+        transformation_notes: "Never treat reco_price as Government-approved MSP; map '-' to null."
+      - source_field_name: "fixed_price"
+        canonical_field_name: "msp_inr_per_quintal"
+        description: "Government-approved MSP/FRP (string numeric or '-' when unavailable)."
+        data_type: "string"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7121"
+        availability_notes: "42 rows contain '-' (including all 28 rows for 2027, 11 years of Soyabean Black, and 2026 Copra)."
+        transformation_notes: "Map '-' to null; reconcile against PIB announcements and require PIB available_at for forecasting."
+
+    limitations:
+      - "Contains NO announcement_date, published_at, or effective_from/effective_to dates; unusable alone for point-in-time forecasting."
+      - "Only covers 2 basic Cotton staple categories (Medium and Long Staple) rather than all 15 Textile Commissioner staple varieties."
+      - "Contains 42 '-' placeholder strings (not null) in fixed_price and encodes season as integer start year ('financialyear')."
+      - "Copyright Policy specifies email permission before reproduction; Price Policy PDFs are large (17-65 MB) and unstructured."
+      - "Legacy domains cacp.dacnet.nic.in and cacp.gov.in failed DNS resolution during verification."
+
+    verified_at: "2026-12-09T09:16:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+      compatibility_requirements: "Use pib_msp_announcements for authoritative approval status and verified IST announcement dates; never overwrite PIB announcement timestamps with CACP table metadata."
+      failure_behaviour: "Proceed using verified PIB announcements if cacp.da.gov.in is temporarily unavailable."
+      notes: "Complementary structured reconciliation and methodology reference."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "STRUCTURED_JSON_AND_HTML_INSPECTION"
+        reference_url: "https://cacp.da.gov.in/json.json"
+        retrieved_at: "2026-12-09T09:15:45+05:30"
+        verified_claims: "HTTP 200 JSON (60,938 bytes, 504 rows, 28 commodities, 18 seasons 2010..2027, 0 duplicate keys) backing /Home/MSP; confirmed exact parity of fixed_price with PIB 2020-21..2026-27 for Groundnut/Cotton, 46 historical rows where reco_price != fixed_price (e.g. Groundnut 2016/2017 bonus), '-' missing sentinel, 0 chilli rows, and footnotes n/o Cotton staple specifications."
+        verification_method: "Bounded HTTP GET of /Home/MSP HTML and /json.json into temporary scratch file with Python schema/quality inspection."
+        notes: "cacp.dacnet.nic.in and cacp.gov.in both failed DNS resolution; HEAD checks also verified cost_concepts.pdf (150,060 B), Kharif 2025-26 PDF (17.2 MB), Kharif 2026-27 PDF (56.5 MB), and Rabi 2027-28 PDF (64.7 MB)."
+
+  - source_id: "dafw_historical_msp"
+    source_name: "DA&FW MSP Unit, PM-AASHA (PSS/PDPS/MIS) Policy Portal & Legacy DES"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "Department of Agriculture & Farmers Welfare (DA&FW), Ministry of Agriculture & Farmers Welfare, Government of India"
+    official_url: "https://agriwelfare.gov.in/"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://agriwelfare.gov.in/"
+      response_format: "React SPA with embedded policy texts (MSP Section, PM-AASHA PSS/PDPS/PSF/MIS) and signed cloud-storage PDF downloads (e.g. Revised_PM_AASHA_Guidelines_2024_Eng.pdf); legacy desagri.gov.in timed out."
+      access_notes: "Provides authoritative policy definitions (22 mandated MSP crops, Price Support Scheme for pulses/oilseeds/copra, Market Intervention Scheme for non-MSP perishable horticultural crops including chillies, and Groundnut Pod vs Kernel conversion reference) rather than a structured multi-year MSP API or downloadable CSV table."
+
+    authentication:
+      required: false
+      method: "No login required on public agriwelfare.gov.in pages and PDF links."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "GCS PDF redirects carry short-lived 900s signed URLs (X-Goog-Expires=900) and must be accessed via permanent agriwelfare.gov.in paths."
+
+    pagination:
+      supported: false
+      method: "SPA policy pages and paginated document listings."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "NOT_APPLICABLE"
+      notes: "Direct probe of /v1/documents/ returned 404 HTML."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Public portal; no documented API rate limits."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "Documents MSP policy for 22 mandated crops (14 Kharif, 6 Rabi, 2 Commercial), PM-AASHA guidelines (revised 2024, PDF Publish Date 26-09-2025), and links to cacp.da.gov.in, upag.gov.in, and desagri.gov.in."
+      observed_coverage: "Inspected live React bundle /assets/index-7Z0CMkPG.js (888,654 B) and HEAD-verified Revised_PM_AASHA_Guidelines_2024_Eng.pdf (8,697,211 B, Last-Modified 2026-10-26); https://desagri.gov.in/ timed out (ConnectTimeout at 10s); https://data.upag.gov.in/api/v1/openapi.json confirmed zero MSP endpoints on UPAg Open API."
+      geographic_coverage: "All India."
+      commodity_coverage: "Confirms exact 22 MSP crops (including Groundnut and Cotton) and classifies Red Chillies (Dried) under Spices / non-MSP horticultural crops eligible only for state-requested MIS."
+      historical_access_method: "UNVERIFIED (no standalone structured historical MSP dataset download located on agriwelfare.gov.in; defers to CACP and PIB)."
+      notes: "Used as authoritative policy/scheme definition source, not primary historical MSP data acquisition."
+
+    update_latency:
+      publication_frequency: "Policy/guideline updates and periodic publications"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: false
+      revision_history_available: false
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Policy guideline documents carry display Publish Date strings without structured announcement API timestamps."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      msp_policy_unit: "UNVERIFIED (defers to CCEA/CACP announcements in INR/quintal)"
+
+    licence_terms:
+      licence_name: "DA&FW Website Policies (UNVERIFIED — SPA legal text not separately extracted)"
+      licence_url: "https://agriwelfare.gov.in/"
+      terms_url: "https://agriwelfare.gov.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Attribute Department of Agriculture & Farmers Welfare (DA&FW), Ministry of Agriculture & Farmers Welfare, Government of India."
+      restrictions: "Legacy desagri.gov.in unreachable; signed GCS PDF URLs expire after 900 seconds."
+      notes: "Used strictly for official policy definitions."
+
+    fields: "UNVERIFIED"
+
+    limitations:
+      - "No downloadable structured historical MSP CSV/JSON/API found on agriwelfare.gov.in or upag.gov.in OpenAPI."
+      - "Legacy DES portal https://desagri.gov.in/ timed out (ConnectTimeout) during inspection."
+      - "Document PDFs redirect to 900-second expiring Google Cloud Storage signed URLs."
+
+    verified_at: "2026-12-09T09:19:30+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+        - "cacp_price_policy_reports"
+      compatibility_requirements: "Use PIB for official announcements/dates and CACP for structured historical tables."
+      failure_behaviour: "Proceed with PIB, CACP, and CCI policy documentation without blocking."
+      notes: "Policy governance reference only."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_JS_AND_PDF_HEAD_INSPECTION"
+        reference_url: "https://agriwelfare.gov.in/"
+        retrieved_at: "2026-12-09T09:19:00+05:30"
+        verified_claims: "HTTP 200 React portal + bundle /assets/index-7Z0CMkPG.js confirming MSP Unit mandate (22 crops: 14 Kharif, 6 Rabi, 2 Commercial), PM-AASHA PSS/PSF/PDPS/MIS definitions (confirming MIS applies to perishable/non-MSP horticultural crops on state request with 50%/25% loss sharing), Groundnut (Pod) vs Groundnut (Kernel) distinction, and Red Chillies (Dried) under Spices; HEAD 200 on Revised_PM_AASHA_Guidelines_2024_Eng.pdf (8.70 MB)."
+        verification_method: "Bounded HTTP GET/HEAD inspection via Python requests."
+        notes: "Also verified https://desagri.gov.in/ ConnectTimeout (10s) and zero MSP endpoints in https://data.upag.gov.in/api/v1/openapi.json."
+
+  - source_id: "cci_cotton_msp_schedules"
+    source_name: "Cotton Corporation of India (CCI) — Cotton MSP Prices, Variety-Staple Schedules & MSP Operations"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "The Cotton Corporation of India Ltd. (CCI), Ministry of Textiles, Government of India"
+    official_url: "https://cotcorp.org.in/hi/msp-prices"
+
+    access_method:
+      type: "WEB_PORTAL"
+      endpoint_url: "https://cotcorp.org.in/hi/msp-prices"
+      response_format: "HTML variety-wise FAQ Cotton MSP table (2023-24..2025-26), state-wise MSP procurement table (/hi/minimum-support-price-operation), and PDF MSP Orders (e.g. msp-order-2026-27-english.pdf)."
+      access_notes: "Essential COMMODITY_DEFINITION_SOURCE for Cotton grade/staple mapping. Reveals that Office of the Textile Commissioner notifies 15 specific Cotton variety/staple-class MSPs (across Short <=20mm, Medium 20.5-24.5mm, Medium Long 25.0-27.0mm, Long 27.5-32.0mm, and Extra Long Staple >=32.5mm) anchored to the two CCEA basic varieties (J-34 24.5-25.5mm Medium Staple and Bunny/Brahma 29.5-30.5mm Long Staple), specifically covering Karnataka-relevant varieties such as Jayadhar, PCO-2, Bunny/Brahma, and DCH-32."
+
+    authentication:
+      required: false
+      method: "No authentication or API key required for public CCI MSP pages and order PDFs."
+      credential_env_var: "NOT_APPLICABLE"
+      registration_required: false
+      notes: "Unauthenticated /msp-prices redirects to /hi unless accessed directly under /hi/msp-prices or session cookie; PDF order msp-order-2026-27-english.pdf is directly accessible without cookies."
+
+    pagination:
+      supported: false
+      method: "Single HTML table on /hi/msp-prices and single annual PDF order per crop year."
+      page_size_parameter: "NOT_APPLICABLE"
+      maximum_page_size: "NOT_APPLICABLE"
+      termination_condition: "Single page/PDF."
+      notes: "No REST API."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "Standard public PSU website."
+
+    historical_availability:
+      earliest_available_date: "2023-07-01"
+      latest_available_date: "2026-10-05"
+      documented_coverage: "HTML table on /hi/msp-prices displays 2023-24, 2024-25, and 2025-26; msp-order-2026-27-english.pdf covers 2026-27 (Last-Modified 2026-10-05); state-wise MSP procurement table on /hi/minimum-support-price-operation covers 2014-15..2025-26* (showing Karnataka procurement of 0.39..34.27 lakh quintals across active seasons)."
+      observed_coverage: "Verified 15 variety rows for 2023-24..2025-26 on /hi/msp-prices citing Textile Commissioner Order No. 1/20/2025-26/MSP/Cotton/26-80 dated 17 July 2025, plus HEAD 200 on msp-order-2026-27-english.pdf (310,895 B). Earlier years (2020-21..2022-23) 15-variety sub-schedules remain UNVERIFIED on CCI."
+      geographic_coverage: "All India cotton-growing states (including Karnataka procurement centres and Karnataka varieties Jayadhar, PCO-2, DCH-32)."
+      commodity_coverage: "Seed Cotton (Kapas / Unginned) across 5 staple groups (15 variety classes); explicitly distinguishes raw seed cotton (kapas) from separated lint (170 kg FP bales)."
+      historical_access_method: "HTML inspection of /hi/msp-prices and direct PDF download of /storage/files/msp-order-2026-27-english.pdf."
+      notes: "Crucially proves Textile Commissioner order for 2025-26 was dated 17 July 2025 (~7 weeks after the 28 May 2025 CCEA headline announcement), establishing distinct availability timing for non-benchmark Cotton varieties."
+
+    update_latency:
+      publication_frequency: "Annual (each cotton season, following CCEA headline MSP announcement)"
+      documented_latency: "Textile Commissioner order issued post-CCEA approval (e.g. 17 July 2025 for 2025-26; 2026-27 PDF Last-Modified 05 Oct 2026)."
+      observed_latency: "Observed ~50 days gap in 2025-26 between CCEA release (2025-05-28) and Textile Commissioner Order (2025-07-17)."
+      publication_timestamp_available: "PARTIALLY_VERIFIED"
+      revision_history_available: false
+      availability_timestamp_basis: "Order date cited on /hi/msp-prices ('17 July 2025') and PDF Last-Modified headers; historical 2021-2023 variety-order publication dates remain UNVERIFIED."
+      notes: "Do not apply Textile Commissioner variety-level MSPs prior to their verified order/publication date."
+
+    timezone: "Asia/Kolkata"
+
+    units:
+      msp_kapas: "INR/quintal (FAQ seed cotton / kapas)"
+      procurement_quantity: "Lakh quintals (on /hi/minimum-support-price-operation)"
+
+    licence_terms:
+      licence_name: "CCI Website Copyright & Terms (UNVERIFIED — exact legal page text not extracted)"
+      licence_url: "https://cotcorp.org.in/"
+      terms_url: "https://cotcorp.org.in/"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Attribute The Cotton Corporation of India Ltd. / Office of the Textile Commissioner, Ministry of Textiles, Government of India."
+      restrictions: "© 2026 The Cotton Corporation of India Ltd. All rights reserved."
+      notes: "Use strictly for reference mapping and optional local PDF archival; never commit downloaded PDFs."
+
+    fields:
+      - source_field_name: "Variety"
+        canonical_field_name: "source_grade"
+        description: "Cotton variety/class label in Textile Commissioner schedule (e.g., Jayadhar, J-34(Raj), Bunny/Brahma, DCH-32)."
+        data_type: "string"
+        unit: "NOT_APPLICABLE"
+        nullable: false
+        example_value: "Jayadhar"
+        availability_notes: "15 classes across 5 staple groups."
+        transformation_notes: "Never map ginned/lint AGMARKNET varieties or generic 'Other'/'Local' cotton to kapas MSP."
+      - source_field_name: "Staple Length (mm)"
+        canonical_field_name: "UNVERIFIED"
+        description: "2.5% span staple length range in mm (e.g., 21.5-22.5 for Jayadhar; 24.5-25.5 for J-34; 29.5-30.5 for Bunny/Brahma; 34.0-36.0 for DCH-32)."
+        data_type: "string"
+        unit: "mm"
+        nullable: false
+        example_value: "24.5-25.5"
+        availability_notes: "Matches CACP footnotes n and o for the two CCEA anchor classes."
+        transformation_notes: "Use for rigorous staple-class compatibility checks against AGMARKNET varieties."
+      - source_field_name: "MSP (2023-24 / 2024-25 / 2025-26)"
+        canonical_field_name: "msp_inr_per_quintal"
+        description: "FAQ seed cotton MSP in INR/quintal per variety class."
+        data_type: "numeric"
+        unit: "INR/quintal"
+        nullable: false
+        example_value: "7460"
+        availability_notes: "Jayadhar MSP was 6370 (2023-24), 6871 (2024-25), 7460 (2025-26), distinct from J-34 benchmark 6620/7121/7710."
+        transformation_notes: "Proves Karnataka varieties like Jayadhar and DCH-32 carry different MSPs from the two headline CCEA rates."
+
+    limitations:
+      - "HTML table on /hi/msp-prices currently covers 2023-24..2025-26 only (omitting 2020-21..2022-23 and requiring msp-order-2026-27-english.pdf for 2026-27)."
+      - "2026-27 PDF contents were verified via HTTP 200 HEAD only (not parsed into text/tables during Step 32)."
+      - "Web routes redirect to /hi without browser language session; no REST API or CSV export exists."
+
+    verified_at: "2026-12-09T09:19:45+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+      compatibility_requirements: "PIB provides only the two basic benchmark rates (24.5-25.5 mm and 29.5-30.5 mm); do NOT assign those two rates to other staple varieties (e.g. Jayadhar or DCH-32) without verified compatibility."
+      failure_behaviour: "If variety-to-staple mapping is unverified or incompatible, retain msp_value = null (GRADE_MAPPING_UNVERIFIED)."
+      notes: "Critical safeguard against invalid Cotton variety-MSP joins."
+
+    verification_status: "PARTIALLY_VERIFIED"
+
+    evidence:
+      - evidence_type: "COTTON_MSP_SCHEDULE_AND_ORDER_INSPECTION"
+        reference_url: "https://cotcorp.org.in/hi/msp-prices"
+        retrieved_at: "2026-12-09T09:18:10+05:30"
+        verified_claims: "HTTP 200 confirming 15-variety FAQ Cotton MSP schedule across 5 staple categories for 2023-24..2025-26 citing Textile Commissioner Order No. 1/20/2025-26/MSP/Cotton/26-80 dated 17 July 2025; verified Karnataka-relevant rates (Jayadhar 6370/6871/7460, PCO-2 6470/6971/7560, J-34 benchmark 6620/7121/7710, Bunny/Brahma benchmark 7020/7521/8110, DCH-32 7420/7921/8510); HEAD 200 verified msp-order-2026-27-english.pdf (310,895 B, Last-Modified 2026-10-05)."
+        verification_method: "Bounded HTTP GET/HEAD requests via Python requests."
+        notes: "Also verified Karnataka CCI procurement totals on /hi/minimum-support-price-operation and kapas vs lint definition on /hi/faq."
+
+  - source_id: "data_gov_in_msp"
+    source_name: "Open Government Data Platform India (data.gov.in) — Candidate MSP Dataset Search"
+    source_type: "GOVERNMENT_POLICY"
+    owner: "National Informatics Centre (NIC), Ministry of Electronics and Information Technology (MeitY), Government of India (platform); respective Ministries (publishers)"
+    official_url: "https://www.data.gov.in/"
+
+    access_method:
+      type: "UNVERIFIED"
+      endpoint_url: "UNVERIFIED"
+      response_format: "UNVERIFIED"
+      access_notes: "Rejected for KCCPI MSP acquisition (Step 32). SSR search HTML (/search?title=Minimum+Support+Price) rendered 'No Result Found...' without JS execution, and 4 bounded JSON probes against /backend/dmspublic/v1/resources and /catalogs did not isolate a dedicated official multi-year MSP API or resource. Not selected."
+
+    authentication:
+      required: true
+      method: "api-key query parameter on api.data.gov.in Resource APIs (per Step 27 audit); no MSP resource endpoint established."
+      credential_env_var: "KCCPI_DATA_GOV_IN_API_KEY"
+      registration_required: true
+      notes: "Do NOT obtain or configure KCCPI_DATA_GOV_IN_API_KEY for MSP; selected MSP sources (PIB + CACP + CCI) require zero authentication."
+
+    pagination:
+      supported: "UNVERIFIED"
+      method: "UNVERIFIED"
+      page_size_parameter: "UNVERIFIED"
+      maximum_page_size: "UNVERIFIED"
+      termination_condition: "UNVERIFIED"
+      notes: "No dedicated MSP API resource identified."
+
+    rate_limit:
+      requests_per_minute: "UNVERIFIED"
+      requests_per_day: "UNVERIFIED"
+      minimum_request_interval_seconds: "UNVERIFIED"
+      retry_after_supported: "UNVERIFIED"
+      documented_policy_url: "UNVERIFIED"
+      notes: "No MSP API resource identified."
+
+    historical_availability:
+      earliest_available_date: "UNVERIFIED"
+      latest_available_date: "UNVERIFIED"
+      documented_coverage: "UNVERIFIED"
+      observed_coverage: "No dedicated official multi-year MSP dataset resource was verified on data.gov.in during bounded Step 32 catalog/resource inspection."
+      geographic_coverage: "UNVERIFIED"
+      commodity_coverage: "UNVERIFIED"
+      historical_access_method: "UNVERIFIED"
+      notes: "Unverified."
+
+    update_latency:
+      publication_frequency: "UNVERIFIED"
+      documented_latency: "UNVERIFIED"
+      observed_latency: "UNVERIFIED"
+      publication_timestamp_available: "UNVERIFIED"
+      revision_history_available: "UNVERIFIED"
+      availability_timestamp_basis: "UNVERIFIED"
+      notes: "Unverified."
+
+    timezone: "Asia/Kolkata"
+
+    units: "UNVERIFIED"
+
+    licence_terms:
+      licence_name: "Government Open Data License - India (GODL)"
+      licence_url: "https://www.data.gov.in/Godl"
+      terms_url: "https://www.data.gov.in/terms-of-use"
+      automated_access_permitted: "UNVERIFIED"
+      academic_use_permitted: "UNVERIFIED"
+      redistribution_permitted: "UNVERIFIED"
+      attribution_requirements: "Acknowledge source per data.gov.in Terms of Use and GODL."
+      restrictions: "Do not apply data.gov.in GODL to PIB, CACP, DA&FW, or CCI publications."
+      notes: "Portal terms verified in Step 27."
+
+    fields: "UNVERIFIED"
+
+    limitations:
+      - "No official structured multi-year MSP dataset or API resource was identified on data.gov.in during bounded verification."
+      - "SSR search page requires client-side JS execution (unavailable on host due to Node v20.18.0 < 20.19.0 for chrome-devtools-mcp)."
+      - "Even if ad-hoc Parliamentary answer CSVs appear on OGD, they are downstream snippets without announcement timestamps or authoritative policy lifecycle tracking."
+
+    verified_at: "2026-12-09T09:19:00+05:30"
+
+    fallback:
+      alternative_source_ids:
+        - "pib_msp_announcements"
+        - "cacp_price_policy_reports"
+      compatibility_requirements: "Use pib_msp_announcements + cacp_price_policy_reports + cci_cotton_msp_schedules instead."
+      failure_behaviour: "Exclude data.gov.in for MSP acquisition; rely on verified primary government sources."
+      notes: "Do not invent data.gov.in MSP resource UUIDs."
+
+    verification_status: "UNVERIFIED"
+
+    evidence:
+      - evidence_type: "PORTAL_SEARCH_AND_BACKEND_PROBE"
+        reference_url: "https://www.data.gov.in/search?title=Minimum+Support+Price"
+        retrieved_at: "2026-12-09T09:19:00+05:30"
+        verified_claims: "SSR HTML returned 'No Result Found...'; 4 bounded requests to /backend/dmspublic/v1/resources and /catalogs returned generic/unrelated rows rather than a dedicated MSP dataset."
+        verification_method: "Bounded HTTP GET probes with browser User-Agent."
+        notes: "Consistent with search_web finding that no dedicated data.gov.in/resource MSP dataset was indexed."
